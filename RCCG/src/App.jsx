@@ -1,122 +1,192 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import {
+  ArrowRight, ArrowUpRight, AudioLines, BookOpen, CalendarDays, Check,
+  ChevronRight, Church, Clock3, Cross, HandHeart, Headphones, Heart,
+  Image as ImageIcon, MapPin, Menu, MessageCircle, PlayCircle, ShieldCheck,
+  Users, X, LayoutDashboard, Bell, FileText, Settings, Activity, Eye,
+  Plus, UploadCloud, CircleDollarSign, CalendarCheck, LockKeyhole, Send,
+} from 'lucide-react'
+import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+// Replace these details only after the church confirms the final public information.
+const church = {
+  name: 'RCCG Redeem Lion of Judah Parish',
+  shortName: 'Redeem Lion of Judah',
+  denomination: 'The Redeemed Christian Church of God',
+  pastor: 'Pastor Olumuyiwa Oyenaiya',
+  address: '2 Babatunde Street, Ali Shiba, Sanyo, Ota, Ogun State, Nigeria',
+}
 
+const services = [
+  { day: 'Tuesday', title: 'Tuesday Service', time: '6:00 PM – 8:00 PM', description: 'A time to gather, worship and grow in the Word.' },
+  { day: 'Thursday', title: 'Thursday Service', time: '6:00 PM – 8:00 PM', description: 'Join us for fellowship and spiritual growth.' },
+  { day: 'Sunday', title: 'Sunday Worship Service', time: '9:00 AM – 12:30 PM', description: 'Come together for worship, teaching and fellowship.' },
+]
+
+const navItems = [
+  ['Home', '/'], ['About', '/about'], ['Services', '/services'], ['Sermons', '/sermons'],
+  ['Events', '/events'], ['Gallery', '/gallery'], ['Giving', '/giving'], ['Contact', '/contact'],
+]
+
+function Brand({ light = false }) {
+  return (
+    <Link to="/" className={`brand ${light ? 'brand-light' : ''}`} aria-label="Redeem Lion of Judah home">
+      {/* Replace this icon with the church's approved logo when supplied. */}
+      <span className="brand-mark"><Cross size={23} /></span>
+      <span className="brand-copy"><strong>REDEEM LION OF JUDAH</strong><small>RCCG · OTA, OGUN STATE</small></span>
+    </Link>
+  )
+}
+
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <div className="topbar"><div className="container topbar-inner">
+        <span><Clock3 size={14} /> Sunday worship: 9:00 AM – 12:30 PM</span>
+        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noreferrer"><MapPin size={14} /> Ota, Ogun State</a>
+      </div></div>
+      <header className="site-header"><div className="container nav-wrap">
+        <Brand />
+        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
+        <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`}>
+          {navItems.map(([label, path]) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>{label}</NavLink>)}
+          <Link to="/admin-preview" className="nav-admin" onClick={() => setMenuOpen(false)}><LayoutDashboard size={15} /> Admin preview</Link>
+        </nav>
+      </div></header>
     </>
   )
 }
 
-export default App
+function Footer() {
+  return <footer className="site-footer"><div className="container footer-main">
+    <div><Brand light /><p className="footer-about-text">A church community committed to worship, the Word of God, prayer and fellowship.</p></div>
+    <div><h3>Explore</h3><div className="footer-links"><Link to="/about">About the church</Link><Link to="/sermons">Sermons</Link><Link to="/events">Events</Link><Link to="/gallery">Gallery</Link></div></div>
+    <div><h3>Connect</h3><div className="footer-links"><Link to="/prayer">Prayer requests</Link><Link to="/giving">Online giving</Link><Link to="/contact">Contact us</Link></div></div>
+    <div><h3>Visit us</h3><p className="footer-address"><MapPin size={15} />{church.address}</p><p className="footer-address"><Clock3 size={15} />Sunday worship · 9:00 AM</p></div>
+  </div><div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} {church.name}</span><span>Website concept preview · MicklyWeb</span></div></div></footer>
+}
+
+function Layout({ children }) { return <><Header /><main>{children}</main><Footer /></> }
+function Eyebrow({ children }) { return <span className="eyebrow">{children}</span> }
+function PageIntro({ eyebrow, title, text }) { return <section className="page-intro"><div className="container"><Eyebrow>{eyebrow}</Eyebrow><h1>{title}</h1><p>{text}</p><div className="breadcrumbs"><Link to="/">Home</Link><ChevronRight size={14} />{title}</div></div></section> }
+function SectionTitle({ eyebrow, title, text, centered = false }) { return <div className={`section-title ${centered ? 'text-center' : ''}`}><Eyebrow>{eyebrow}</Eyebrow><h2>{title}</h2><p>{text}</p></div> }
+
+function ServiceCard({ service }) {
+  return <article className="service-card"><div className="service-icon"><Church size={23} /></div><span className="service-day">{service.day}</span><h3>{service.title}</h3><div className="service-time"><Clock3 size={16} />{service.time}</div><p>{service.description}</p></article>
+}
+
+function FeatureCard({ icon, title, text, to, link }) {
+  return <article className="feature-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p><Link to={to} className="text-link">{link} <ArrowUpRight size={16} /></Link></article>
+}
+
+function HomePage() {
+  return <Layout>
+    <section className="hero-section"><div className="container hero-grid">
+      <div className="hero-copy"><Eyebrow><span className="eyebrow-dot" /> A PLACE OF FAITH, HOPE & LOVE</Eyebrow><h1>Come as you are.<br /><em>Grow in faith.</em></h1>
+        <p className="hero-lead">Welcome to {church.shortName}. We are a church family where you can worship, connect with others and grow in your walk with God.</p>
+        <div className="hero-actions"><Link className="btn btn-primary" to="/services">Plan your visit <ArrowRight size={17} /></Link><Link className="btn btn-outline" to="/about">Discover our church</Link></div>
+        <div className="hero-note"><ShieldCheck size={17} />You are welcome here. We look forward to meeting you.</div>
+      </div>
+      <div className="hero-visual"><div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><div className="hero-cross-card"><Cross size={76} strokeWidth={1.4} /><span className="hero-card-kicker">WORSHIP · WORD · FELLOWSHIP</span><strong>Faith grows<br />in community.</strong><span className="hero-card-line" /></div>
+        <div className="floating-card floating-top"><span className="floating-icon"><Heart size={17} /></span><span><b>A place to belong</b><small>One church family</small></span></div>
+        <div className="floating-card floating-bottom"><span className="floating-icon"><BookOpen size={17} /></span><span><b>Grow in the Word</b><small>Learn and be encouraged</small></span></div>
+      </div>
+    </div><div className="hero-bottom"><div className="container hero-bottom-inner"><span>THE REDEEMED CHRISTIAN CHURCH OF GOD</span><i /><span>REDEEM LION OF JUDAH PARISH</span></div></div></section>
+
+    <section className="section"><div className="container welcome-grid"><div className="welcome-visual"><div className="welcome-blue-panel"><Cross size={48} strokeWidth={1.3} /><span>WELCOME HOME</span><strong>There is a place<br />for you here.</strong></div><div className="welcome-stamp">RCCG<br /><b>RLJ</b><br />OTA</div></div>
+      <div className="welcome-copy"><Eyebrow>WELCOME TO OUR CHURCH</Eyebrow><h2>A community built on<br /><em>faith and love.</em></h2><p>At {church.shortName}, our desire is to create a place where people can encounter God, build meaningful relationships and find encouragement for everyday life.</p><p>Whether you are visiting for the first time or have been part of the church family for years, there is a place for you here.</p><div className="pastor-sign"><span className="pastor-avatar"><Users size={21} /></span><span><b>{church.pastor}</b><small>Parish Pastor</small></span></div><Link to="/about" className="text-link">Learn more about us <ArrowUpRight size={16} /></Link></div>
+    </div></section>
+
+    <section className="section section-soft"><div className="container"><SectionTitle eyebrow="JOIN US THIS WEEK" title="Gather with us" text="There is something special about worshipping and growing together. Find a service time that works for you." centered /><div className="service-grid">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><div className="center-action"><Link to="/services" className="btn btn-outline">View service information <ArrowRight size={17} /></Link></div></div></section>
+
+    <section className="section"><div className="container"><SectionTitle eyebrow="EXPLORE OUR CHURCH" title="Stay connected" text="Find messages, church programmes and ways to take part in the life of our church." centered /><div className="feature-grid">
+      <FeatureCard icon={<PlayCircle />} title="Sermons & messages" text="Watch or listen to messages and revisit teachings from our services." to="/sermons" link="Explore sermons" />
+      <FeatureCard icon={<CalendarDays />} title="Events & programmes" text="Find information about special services and upcoming church programmes." to="/events" link="See events" />
+      <FeatureCard icon={<HandHeart />} title="Prayer & giving" text="Share a prayer request or find out how to support the work of the church." to="/prayer" link="Connect with us" />
+    </div></div></section>
+
+    <section className="visit-cta"><div className="container visit-cta-inner"><div><Eyebrow>WE WOULD LOVE TO MEET YOU</Eyebrow><h2>Your next Sunday<br />could feel like home.</h2><p>Join us for worship and fellowship. There is a warm welcome waiting for you.</p></div><div className="visit-cta-side"><div className="cta-detail"><Clock3 /><span><b>Sunday Worship</b><small>9:00 AM – 12:30 PM</small></span></div><div className="cta-detail"><MapPin /><span><b>Find us in Ota</b><small>Ogun State, Nigeria</small></span></div><Link className="btn btn-white" to="/contact">Plan your visit <ArrowRight size={17} /></Link></div></div></section>
+  </Layout>
+}
+
+function AboutPage() {
+  return <Layout><PageIntro eyebrow="GET TO KNOW US" title="A church family with a heart for God." text="Discover the people, faith and vision behind Redeem Lion of Judah Parish." />
+    <section className="section"><div className="container split-content"><div><Eyebrow>WHO WE ARE</Eyebrow><h2>Growing together<br /><em>in Christ.</em></h2><p>{church.name} is a parish of {church.denomination}. We gather to worship God, learn from His Word, pray together and encourage one another in faith.</p><p>Our hope is that everyone who connects with our church will find a welcoming community and opportunities to grow spiritually.</p></div><div className="info-panel"><div className="info-panel-icon"><Cross size={28} /></div><h3>Our heart</h3><p>To be a welcoming community where people can worship God, grow in faith and serve others with love.</p><div className="info-divider" /><span className="muted-label">PARISH PASTOR</span><strong>{church.pastor}</strong><p className="placeholder-note">Please have the church leadership approve the mission and vision wording before publication.</p></div></div></section>
+    <section className="section section-soft"><div className="container"><SectionTitle eyebrow="WHAT MATTERS TO US" title="Rooted in faith. United in love." text="Suggested values for the design preview; the church can replace these with its official values." centered /><div className="value-grid"><Value icon={<BookOpen />} title="God's Word" text="Learning, applying and sharing the truth of Scripture." /><Value icon={<Heart />} title="Love & care" text="Welcoming people and caring for one another." /><Value icon={<HandHeart />} title="Prayer & service" text="Seeking God together and serving our community." /></div></div></section>
+  </Layout>
+}
+function Value({ icon, title, text }) { return <article className="value-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p></article> }
+
+function ServicesPage() {
+  return <Layout><PageIntro eyebrow="WORSHIP WITH US" title="There is a seat for you." text="We would be glad to welcome you at one of our weekly services." /><section className="section"><div className="container"><div className="service-grid service-grid-page">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><div className="note-panel"><div className="note-icon"><MapPin /></div><div><h3>Where we meet</h3><p>{church.address}</p><a className="text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={16} /></a></div></div></div></section><section className="section section-soft"><div className="container small-container text-center"><Eyebrow>YOUR FIRST VISIT</Eyebrow><h2>Come just as you are.</h2><p className="body-large">You don't need to know everything or have everything figured out. Come and worship with us. We look forward to welcoming you.</p><Link to="/contact" className="btn btn-primary">Ask us a question <ArrowRight size={17} /></Link></div></section></Layout>
+}
+
+function EmptyContent({ icon, title, text }) { return <div className="empty-content"><div className="empty-icon">{icon}</div><h3>{title}</h3><p>{text}</p></div> }
+function SermonsPage() { return <Layout><PageIntro eyebrow="MESSAGES THAT ENCOURAGE" title="Sermons & messages" text="Listen again, reflect on the Word and be encouraged throughout the week." /><section className="section"><div className="container"><div className="media-feature"><div className="media-feature-icon"><AudioLines size={40} /></div><div><Eyebrow>THE SERMON LIBRARY</Eyebrow><h2>Messages to strengthen your faith.</h2><p>Video and audio messages will be published here by the church media team.</p></div><span className="coming-badge">COMING SOON</span></div><EmptyContent icon={<Headphones size={27} />} title="The sermon library is being prepared" text="Approved recordings can be added here when the church media team is ready." /></div></section></Layout> }
+function EventsPage() { return <Layout><PageIntro eyebrow="LIFE TOGETHER" title="Events & programmes" text="Stay informed about special services, gatherings and programmes at the church." /><section className="section"><div className="container"><div className="event-weekly"><div className="event-weekly-icon"><CalendarCheck size={28} /></div><div><Eyebrow>WEEKLY GATHERINGS</Eyebrow><h2>Make room for fellowship.</h2><p>Our weekly service schedule is listed below. Special programmes will appear here after church approval.</p></div></div><div className="service-grid">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><EmptyContent icon={<CalendarDays size={27} />} title="Special programme announcements will appear here" text="The events team will be able to add dates, descriptions and announcements through the live website dashboard." /></div></section></Layout> }
+function GalleryPage() { return <Layout><PageIntro eyebrow="MOMENTS & MEMORIES" title="Church gallery" text="A place to share moments from worship, fellowship and church programmes." /><section className="section"><div className="container"><div className="gallery-placeholder-grid"><div className="gallery-placeholder gallery-one"><Cross size={34} /><span>WORSHIP & PRAISE</span></div><div className="gallery-placeholder gallery-two"><Users size={34} /><span>FELLOWSHIP</span></div><div className="gallery-placeholder gallery-three"><Church size={34} /><span>CHURCH PROGRAMMES</span></div></div><EmptyContent icon={<ImageIcon size={27} />} title="Church photos will be added here" text="These sample panels show where approved church photographs and videos will appear." /></div></section></Layout> }
+function GivingPage() { return <Layout><PageIntro eyebrow="GIVE WITH A WILLING HEART" title="Giving & support" text="An opportunity to support the work of the church through giving." /><section className="section"><div className="container"><div className="giving-intro"><div className="giving-symbol"><HandHeart size={40} /></div><div><Eyebrow>ONLINE GIVING</Eyebrow><h2>Thank you for supporting the work of the church.</h2><p>This section is designed to provide secure giving options for members and friends of the church.</p></div></div><div className="giving-grid">{['Tithes', 'Offerings', 'Donations', 'Special projects'].map((item) => <article className="giving-card" key={item}><div className="giving-card-icon"><CircleDollarSign /></div><h3>{item}</h3><p>A giving category for {item.toLowerCase()}.</p><span className="muted-label">AFTER CHURCH APPROVAL</span></article>)}</div><div className="notice-box"><LockKeyhole /><div><b>Giving is not active in this preview.</b><p>A church-approved payment account and provider must be configured before real donations can be accepted. This page does not collect payment information.</p></div></div></div></section></Layout> }
+
+function PrayerPage() {
+  const [submitted, setSubmitted] = useState(false)
+  return <Layout><PageIntro eyebrow="WE ARE HERE TO PRAY WITH YOU" title="Share a prayer request" text="Use this form to show where a prayer request could be submitted to the church prayer team." /><section className="section"><div className="container form-layout"><div className="form-side"><div className="form-side-icon"><HandHeart size={30} /></div><h2>You don't have to pray alone.</h2><p>We believe in praying for one another. Share only what you feel comfortable sharing.</p><div className="privacy-note"><ShieldCheck />Prayer requests should be handled confidentially by authorised church staff.</div></div><form className="site-form" onSubmit={(e) => { e.preventDefault(); setSubmitted(true) }}><span className="demo-label">DEMO FORM · NOT CONNECTED</span><label>Your name <small>(optional)</small><input placeholder="Your name" /></label><label>Prayer request<textarea required rows="5" placeholder="Write your prayer request here..." /></label><button className="btn btn-primary" type="submit">Submit request <Send size={16} /></button>{submitted && <p className="form-feedback">This is a visual demo. Your request has not been sent or stored.</p>}</form></div></section></Layout>
+}
+
+function TestimonialsPage() { return <Layout><PageIntro eyebrow="STORIES OF FAITH" title="Testimonials" text="A space for members to share encouraging stories and testimonies." /><section className="section"><div className="container"><EmptyContent icon={<MessageCircle size={27} />} title="Member stories will appear here" text="Submitted testimonials should be reviewed and approved by authorised church staff before publication." /></div></section></Layout> }
+
+function ContactPage() {
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`
+  return <Layout><PageIntro eyebrow="WE WOULD LOVE TO HEAR FROM YOU" title="Get in touch" text="Have a question or planning to visit? Find our location and service times." /><section className="section"><div className="container contact-grid"><div className="contact-details">
+    <div className="contact-card"><span className="contact-icon"><MapPin /></span><div><h3>Church location</h3><p>{church.address}</p><a href={mapUrl} target="_blank" rel="noreferrer" className="text-link">Open in Google Maps <ArrowUpRight size={15} /></a></div></div>
+    <div className="contact-card"><span className="contact-icon"><Clock3 /></span><div><h3>Weekly service times</h3>{services.map((s) => <p key={s.day}><b>{s.day}:</b> {s.time}</p>)}</div></div>
+    <div className="contact-card"><span className="contact-icon"><Users /></span><div><h3>Parish pastor</h3><p>{church.pastor}</p></div></div>
+    <div className="notice-box"><ShieldCheck /><div><b>Contact details</b><p>Official telephone, email and social media details can be added when supplied and approved by the church.</p></div></div>
+  </div><div className="map-card"><div className="map-art"><div className="map-grid" /><span className="map-pin"><MapPin size={32} fill="currentColor" /></span><span className="map-label">REDEEM LION OF JUDAH</span></div><div className="map-card-bottom"><div><b>Visit us in Ota</b><small>Ogun State, Nigeria</small></div><a href={mapUrl} target="_blank" rel="noreferrer" className="round-link" aria-label="Open directions"><ArrowUpRight /></a></div></div></div></section></Layout>
+}
+
+const roleExamples = [
+  ['Main Administrator', 'Manage settings, staff, content and reports', 'Full access'],
+  ['Media Manager', 'Manage sermons, livestream and gallery', 'Media'],
+  ['Events Manager', 'Manage events and announcements', 'Events'],
+  ['Content Editor', 'Manage about, services and testimonials', 'Content'],
+  ['Finance Viewer', 'View giving records and approved reports', 'Finance'],
+]
+const dashboardSections = ['Overview', 'Content', 'Sermons', 'Events', 'Gallery', 'Staff & roles', 'Prayer requests', 'Testimonials', 'Giving records', 'Settings']
+
+function AdminPreviewPage() {
+  const [active, setActive] = useState('Overview')
+  const [notice, setNotice] = useState(false)
+  const icons = [<Activity />, <FileText />, <AudioLines />, <CalendarDays />, <ImageIcon />, <Users />, <HandHeart />, <MessageCircle />, <CircleDollarSign />, <Settings />]
+  return <div className="admin-page"><div className="admin-preview-banner"><div className="container"><ShieldCheck size={15} /> VISUAL PREVIEW ONLY — no real accounts, data or editing are connected.</div></div>
+    <div className="admin-shell"><aside className="admin-sidebar"><Brand /><div className="admin-parish-label">PARISH MANAGEMENT</div><nav className="admin-side-nav">{dashboardSections.map((name, i) => <button key={name} className={`admin-side-link ${active === name ? 'selected' : ''}`} onClick={() => setActive(name)}>{icons[i]}<span>{name}</span></button>)}</nav><div className="admin-side-bottom"><span className="admin-user-avatar">A</span><span><b>Preview Admin</b><small>Main administrator</small></span></div></aside>
+      <section className="admin-main"><div className="admin-topbar"><div><span className="admin-breadcrumb">Dashboard / </span><b>{active}</b></div><div className="admin-top-actions"><span className="preview-pill">DEMO PREVIEW</span><button className="icon-button" aria-label="Notifications"><Bell size={17} /></button><span className="admin-user-avatar small-avatar">A</span></div></div>
+        <div className="admin-content"><div className="admin-heading-row"><div><Eyebrow>WELCOME BACK</Eyebrow><h1>{active === 'Overview' ? 'Church overview' : active}</h1><p>Manage the church website from one central workspace.</p></div><button className="btn btn-primary btn-small" onClick={() => setNotice(true)}><Plus size={15} /> New item</button></div>
+          {active === 'Overview' ? <>
+            <div className="stats-grid"><Stat icon={<FileText />} label="Published content" value="18" /><Stat icon={<Clock3 />} label="Awaiting review" value="03" /><Stat icon={<Users />} label="Staff accounts" value="06" /><Stat icon={<Eye />} label="Website visits" value="1,240" /></div>
+            <div className="admin-panels"><div className="admin-panel"><div className="panel-heading"><div><h3>Recent activity</h3><p>Example activity history</p></div><Activity size={17} /></div><ActivityRow icon={<UploadCloud />} title="Gallery image uploaded" detail="Media Manager · Today, 10:32 AM" /><ActivityRow icon={<FileText />} title="Sunday announcement updated" detail="Content Editor · Yesterday, 4:18 PM" /><ActivityRow icon={<AudioLines />} title="Sermon draft submitted" detail="Media Manager · Monday, 1:05 PM" /></div>
+              <div className="admin-panel"><div className="panel-heading"><div><h3>Content awaiting review</h3><p>Items requiring approval</p></div><span className="count-badge">03</span></div><ReviewRow title="Sunday service photo set" type="Gallery" /><ReviewRow title="Weekly encouragement" type="Announcement" /><ReviewRow title="New sermon recording" type="Sermon" /></div></div>
+            <div className="admin-panel roles-panel"><div className="panel-heading"><div><h3>Staff roles & permissions</h3><p>Sample access structure managed by the main administrator</p></div><button className="text-button" onClick={() => setActive('Staff & roles')}>Manage roles <ArrowRight size={14} /></button></div><RoleTable roles={roleExamples.slice(0, 3)} /></div>
+          </> : active === 'Staff & roles' ? <div className="admin-panel"><div className="panel-heading"><div><h3>Staff roles and permissions</h3><p>The main administrator can assign access based on each person's responsibility.</p></div><button className="btn btn-primary btn-small" onClick={() => setNotice(true)}><Plus size={14} /> Add staff</button></div><RoleTable roles={roleExamples} /><div className="notice-box"><LockKeyhole /><div><b>Permissions must be enforced by the backend.</b><p>In the live application, the server must verify each staff member's permissions for every protected action.</p></div></div></div> : <div className="admin-panel admin-section-preview"><div className="empty-icon"><Settings size={27} /></div><h3>{active} management</h3><p>In the live website, authorised staff will be able to create, update, review and publish {active.toLowerCase()} here. Changes will be stored in the database and recorded in an activity log.</p><button className="btn btn-outline btn-small" onClick={() => setActive('Overview')}>Back to overview</button></div>}
+          <p className="admin-disclaimer">Dashboard counts, names and activity entries are illustrative sample data only, not actual church records.</p>
+        </div>
+      </section></div>
+    {notice && <div className="toast-message"><Check size={16} /> This control is a visual demo; live actions will be added to the approved build.<button onClick={() => setNotice(false)} aria-label="Dismiss"><X size={15} /></button></div>}
+  </div>
+}
+function Stat({ icon, label, value }) { return <article className="stat-card"><span className="stat-icon">{icon}</span><strong>{value}</strong><span>{label}</span><small>Illustrative sample</small></article> }
+function ActivityRow({ icon, title, detail }) { return <div className="activity-row"><span className="activity-icon">{icon}</span><span><b>{title}</b><small>{detail}</small></span><ChevronRight size={15} /></div> }
+function ReviewRow({ title, type }) { return <div className="review-row"><span><b>{title}</b><small>{type} · Needs approval</small></span><span className="review-status">Review</span></div> }
+function RoleTable({ roles }) { return <div className="role-table"><div className="role-row role-head"><span>ROLE</span><span>PERMISSIONS</span><span>ACCESS</span></div>{roles.map(([role, permissions, access]) => <div className="role-row" key={role}><b>{role}</b><span>{permissions}</span><span className="role-badge">{access}</span></div>)}</div> }
+
+function NotFound() { return <Layout><PageIntro eyebrow="PAGE NOT FOUND" title="We couldn't find that page." text="The page you are looking for may have moved or may not exist." /><section className="section text-center"><Link to="/" className="btn btn-primary">Return home <ArrowRight size={16} /></Link></section></Layout> }
+
+export default function App() {
+  return <BrowserRouter><Routes>
+    <Route path="/" element={<HomePage />} /><Route path="/about" element={<AboutPage />} /><Route path="/services" element={<ServicesPage />} />
+    <Route path="/sermons" element={<SermonsPage />} /><Route path="/events" element={<EventsPage />} /><Route path="/gallery" element={<GalleryPage />} />
+    <Route path="/giving" element={<GivingPage />} /><Route path="/prayer" element={<PrayerPage />} /><Route path="/testimonials" element={<TestimonialsPage />} />
+    <Route path="/contact" element={<ContactPage />} /><Route path="/admin-preview" element={<AdminPreviewPage />} /><Route path="*" element={<NotFound />} />
+  </Routes></BrowserRouter>
+}
