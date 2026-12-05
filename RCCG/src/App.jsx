@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, ArrowUpRight, AudioLines, BookOpen, CalendarDays, Check,
   ChevronRight, Church, Clock3, Cross, HandHeart, Headphones, Heart,
   Image as ImageIcon, MapPin, Menu, MessageCircle, PlayCircle, ShieldCheck,
-  Users, X, LayoutDashboard, Bell, FileText, Settings, Activity, Eye,
+  Users, X, Bell, FileText, Settings, Activity, Eye,
   Plus, UploadCloud, CircleDollarSign, CalendarCheck, LockKeyhole, Send,
 } from 'lucide-react'
-import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 
 // Replace these details only after the church confirms the final public information.
@@ -24,6 +24,65 @@ const services = [
   { day: 'Sunday', title: 'Sunday Worship Service', time: '9:00 AM – 12:30 PM', description: 'Come together for worship, teaching and fellowship.' },
 ]
 
+// Scrolls to the top on every page change, and to #sections (e.g. /about#history).
+function ScrollManager() {
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' })
+        return
+      }
+    }
+    window.scrollTo({ top: 0 })
+  }, [pathname, hash])
+
+  return null
+}
+
+// Dropdown that closes on outside click, Escape key, or after a link is chosen.
+function NavDropdown({ label, children }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const handleOutside = (event) => {
+      if (ref.current && !ref.current.contains(event.target)) setOpen(false)
+    }
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleEscape)
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [])
+
+  return (
+    <div ref={ref} className={`nav-dropdown ${open ? 'is-open' : ''}`}>
+      <button
+        type="button"
+        className="nav-link nav-dropdown-trigger"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((value) => !value)}
+      >
+        {label}
+        <span className="dropdown-caret" aria-hidden="true">⌄</span>
+      </button>
+
+      <div className="nav-dropdown-menu" onClick={() => setOpen(false)}>
+        {children}
+      </div>
+    </div>
+  )
+}
 
 function Brand({ light = false }) {
   return (
@@ -49,6 +108,9 @@ function Header() {
 
   const closeMenu = () => setMenuOpen(false)
 
+  const navClass = (extra = '') => ({ isActive }) =>
+    `nav-link ${extra} ${isActive ? 'active' : ''}`.replace(/\s+/g, ' ').trim()
+
   return (
     <>
       <div className="topbar">
@@ -71,7 +133,6 @@ function Header() {
 
       <header className="site-header">
         <div className="container nav-wrap">
-
           <Brand />
 
           <button
@@ -87,125 +148,48 @@ function Header() {
             className={`main-nav ${menuOpen ? 'nav-open' : ''}`}
             aria-label="Main navigation"
           >
-            {/* HOME */}
-            <NavLink
-              to="/"
-              end
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'active' : ''}`
-              }
-            >
+            <NavLink to="/" end onClick={closeMenu} className={navClass()}>
               Home
             </NavLink>
 
-            {/* WHO WE ARE DROPDOWN */}
-            <details className="nav-dropdown">
-              <summary className="nav-link nav-dropdown-trigger">
-                Who We Are
-                <span className="dropdown-caret">⌄</span>
-              </summary>
+            <NavDropdown label="Who We Are">
+              <Link to="/about" onClick={closeMenu}>Overview</Link>
+              <Link to="/about#history" onClick={closeMenu}>Our History</Link>
+              <Link to="/about#mission-vision" onClick={closeMenu}>Mission &amp; Vision</Link>
+              <Link to="/about#beliefs" onClick={closeMenu}>Our Beliefs</Link>
+            </NavDropdown>
 
-              <div className="nav-dropdown-menu">
-                <Link to="/about" onClick={closeMenu}>
-                  Overview
-                </Link>
+            <NavDropdown label="Programmes">
+              <Link to="/services" onClick={closeMenu}>Weekly Services</Link>
+              <Link to="/events" onClick={closeMenu}>Upcoming Programmes &amp; Events</Link>
+            </NavDropdown>
 
-                <Link to="/about#history" onClick={closeMenu}>
-                  Our History
-                </Link>
-
-                <Link to="/about#mission-vision" onClick={closeMenu}>
-                  Mission & Vision
-                </Link>
-
-                <Link to="/about#beliefs" onClick={closeMenu}>
-                  Our Beliefs
-                </Link>
-              </div>
-            </details>
-
-            {/* PROGRAMMES DROPDOWN */}
-            <details className="nav-dropdown">
-              <summary className="nav-link nav-dropdown-trigger">
-                Programmes
-                <span className="dropdown-caret">⌄</span>
-              </summary>
-
-              <div className="nav-dropdown-menu">
-                <Link to="/services" onClick={closeMenu}>
-                  Weekly Services
-                </Link>
-
-                <Link to="/events" onClick={closeMenu}>
-                  Upcoming Programmes & Events
-                </Link>
-              </div>
-            </details>
-
-            {/* SERMONS */}
-            <NavLink
-              to="/sermons"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'active' : ''}`
-              }
-            >
+            <NavLink to="/sermons" onClick={closeMenu} className={navClass()}>
               Sermons
             </NavLink>
 
-            {/* CONNECT */}
-            <NavLink
-              to="/contact"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'active' : ''}`
-              }
-            >
+            <NavLink to="/contact" onClick={closeMenu} className={navClass()}>
               Connect
             </NavLink>
 
-            {/* PRAYER REQUEST */}
-            <NavLink
-              to="/prayer"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'active' : ''}`
-              }
-            >
+            <NavLink to="/prayer" onClick={closeMenu} className={navClass()}>
               Prayer Request
             </NavLink>
 
-            {/* GIVING */}
-            <NavLink
-              to="/giving"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link nav-give ${isActive ? 'active' : ''}`
-              }
-            >
+            <NavLink to="/giving" onClick={closeMenu} className={navClass('nav-give')}>
               Give
             </NavLink>
 
-            {/* LIVESTREAM */}
-            <NavLink
-              to="/live"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link nav-live ${isActive ? 'active' : ''}`
-              }
-            >
+            <NavLink to="/live" onClick={closeMenu} className={navClass('nav-live')}>
               <span className="live-indicator" />
               Live
             </NavLink>
-
           </nav>
         </div>
       </header>
     </>
   )
 }
-
 
 function Footer() {
   return <footer className="site-footer"><div className="container footer-main">
@@ -259,7 +243,6 @@ function HomePage() {
   </Layout>
 }
 
-
 function AboutPage() {
   return (
     <Layout>
@@ -293,9 +276,7 @@ function AboutPage() {
             </div>
 
             <h3>Redeem Lion of Judah Parish</h3>
-            <p>
-              The Redeemed Christian Church of God
-            </p>
+            <p>The Redeemed Christian Church of God</p>
 
             <span className="muted-label">PARISH PASTOR</span>
             <strong>{church.pastor}</strong>
@@ -303,10 +284,7 @@ function AboutPage() {
         </div>
       </section>
 
-      <section
-        className="section section-soft about-anchor"
-        id="mission-vision"
-      >
+      <section className="section section-soft about-anchor" id="mission-vision">
         <div className="container small-container text-center">
           <Eyebrow>OUR MISSION & VISION</Eyebrow>
 
@@ -341,13 +319,9 @@ function AboutPage() {
           </p>
         </div>
       </section>
-
     </Layout>
   )
 }
-
-
-function Value({ icon, title, text }) { return <article className="value-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p></article> }
 
 function ServicesPage() {
   return <Layout><PageIntro eyebrow="WORSHIP WITH US" title="There is a seat for you." text="We would be glad to welcome you at one of our weekly services." /><section className="section"><div className="container"><div className="service-grid service-grid-page">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><div className="note-panel"><div className="note-icon"><MapPin /></div><div><h3>Where we meet</h3><p>{church.address}</p><a className="text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={16} /></a></div></div></div></section><section className="section section-soft"><div className="container small-container text-center"><Eyebrow>YOUR FIRST VISIT</Eyebrow><h2>Come just as you are.</h2><p className="body-large">You don't need to know everything or have everything figured out. Come and worship with us. We look forward to welcoming you.</p><Link to="/contact" className="btn btn-primary">Ask us a question <ArrowRight size={17} /></Link></div></section></Layout>
@@ -363,7 +337,6 @@ function PrayerPage() {
   const [submitted, setSubmitted] = useState(false)
   return <Layout><PageIntro eyebrow="WE ARE HERE TO PRAY WITH YOU" title="Share a prayer request" text="Use this form to show where a prayer request could be submitted to the church prayer team." /><section className="section"><div className="container form-layout"><div className="form-side"><div className="form-side-icon"><HandHeart size={30} /></div><h2>You don't have to pray alone.</h2><p>We believe in praying for one another. Share only what you feel comfortable sharing.</p><div className="privacy-note"><ShieldCheck />Prayer requests should be handled confidentially by authorised church staff.</div></div><form className="site-form" onSubmit={(e) => { e.preventDefault(); setSubmitted(true) }}><span className="demo-label">DEMO FORM · NOT CONNECTED</span><label>Your name <small>(optional)</small><input placeholder="Your name" /></label><label>Prayer request<textarea required rows="5" placeholder="Write your prayer request here..." /></label><button className="btn btn-primary" type="submit">Submit request <Send size={16} /></button>{submitted && <p className="form-feedback">This is a visual demo. Your request has not been sent or stored.</p>}</form></div></section></Layout>
 }
-
 
 function LivePage() {
   return (
@@ -398,7 +371,6 @@ function LivePage() {
     </Layout>
   )
 }
-
 
 function TestimonialsPage() { return <Layout><PageIntro eyebrow="STORIES OF FAITH" title="Testimonials" text="A space for members to share encouraging stories and testimonies." /><section className="section"><div className="container"><EmptyContent icon={<MessageCircle size={27} />} title="Member stories will appear here" text="Submitted testimonials should be reviewed and approved by authorised church staff before publication." /></div></section></Layout> }
 
@@ -449,7 +421,7 @@ function RoleTable({ roles }) { return <div className="role-table"><div classNam
 function NotFound() { return <Layout><PageIntro eyebrow="PAGE NOT FOUND" title="We couldn't find that page." text="The page you are looking for may have moved or may not exist." /><section className="section text-center"><Link to="/" className="btn btn-primary">Return home <ArrowRight size={16} /></Link></section></Layout> }
 
 export default function App() {
-  return <BrowserRouter><Routes>
+  return <BrowserRouter><ScrollManager /><Routes>
     <Route path="/" element={<HomePage />} />
     <Route path="/about" element={<AboutPage />} />
     <Route path="/services" element={<ServicesPage />} />
