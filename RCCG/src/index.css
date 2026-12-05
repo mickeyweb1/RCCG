@@ -1,7 +1,15 @@
-:root { font-family: 'DM Sans', Arial, sans-serif; color: #16243b; background: #fff; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+:root {
+  font-family: 'DM Sans', Arial, sans-serif;
+  color: #17263d;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-width: 320px; overflow-x: hidden; }
 button, input, textarea { font: inherit; }
 a, button { -webkit-tap-highlight-color: transparent; }
-::selection { background: #d9eaff; color: #12365f; }
+::selection { background: #f3e3b8; color: #0b2447; }
