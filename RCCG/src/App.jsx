@@ -221,15 +221,48 @@ function HomePage() {
         <div className="hero-actions"><Link className="btn btn-primary" to="/services">Plan your visit <ArrowRight size={17} /></Link><Link className="btn btn-outline" to="/about">Discover our church</Link></div>
         <div className="hero-note"><ShieldCheck size={17} />You are welcome here. We look forward to meeting you.</div>
       </div>
-      <div className="hero-visual"><div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><div className="hero-cross-card"><Cross size={76} strokeWidth={1.4} /><span className="hero-card-kicker">WORSHIP · WORD · FELLOWSHIP</span><strong>Faith grows<br />in community.</strong><span className="hero-card-line" /></div>
-        <div className="floating-card floating-top"><span className="floating-icon"><Heart size={17} /></span><span><b>A place to belong</b><small>One church family</small></span></div>
-        <div className="floating-card floating-bottom"><span className="floating-icon"><BookOpen size={17} /></span><span><b>Grow in the Word</b><small>Learn and be encouraged</small></span></div>
-      </div>
+     
+<div className="hero-visual">
+  <figure className="hero-photo-frame">
+    <img
+      className="hero-photo"
+      src="https://images.pexels.com/photos/34595035/pexels-photo-34595035.jpeg?cs=srgb&dl=pexels-caleboquendo-34595035.jpg&fm=jpg"
+      alt="Congregation gathered for a contemporary worship service"
+      fetchPriority="high"
+    />
+
+    <div className="hero-photo-overlay">
+      <span>WORSHIP · WORD · FELLOWSHIP</span>
+      <strong>Faith grows in community.</strong>
+    </div>
+
+    <figcaption className="photo-credit">
+      Illustrative stock photo · Caleb Oquendo / Pexels
+    </figcaption>
+  </figure>
+</div>
+
     </div><div className="hero-bottom"><div className="container hero-bottom-inner"><span>THE REDEEMED CHRISTIAN CHURCH OF GOD</span><i /><span>REDEEM LION OF JUDAH PARISH</span></div></div></section>
 
-    <section className="section"><div className="container welcome-grid"><div className="welcome-visual"><div className="welcome-blue-panel"><Cross size={48} strokeWidth={1.3} /><span>WELCOME HOME</span><strong>There is a place<br />for you here.</strong></div><div className="welcome-stamp">RCCG<br /><b>RLJ</b><br />OTA</div></div>
-      <div className="welcome-copy"><Eyebrow>WELCOME TO OUR CHURCH</Eyebrow><h2>A community built on<br /><em>faith and love.</em></h2><p>At {church.shortName}, our desire is to create a place where people can encounter God, build meaningful relationships and find encouragement for everyday life.</p><p>Whether you are visiting for the first time or have been part of the church family for years, there is a place for you here.</p><div className="pastor-sign"><span className="pastor-avatar"><Users size={21} /></span><span><b>{church.pastor}</b><small>Parish Pastor</small></span></div><Link to="/about" className="text-link">Learn more about us <ArrowUpRight size={16} /></Link></div>
-    </div></section>
+    <section className="section"><div className="container welcome-grid">
+         
+<div className="welcome-visual">
+  <figure className="welcome-photo-frame">
+    <img
+      className="welcome-photo"
+      src="https://images.pexels.com/photos/29422232/pexels-photo-29422232.jpeg?cs=srgb&dl=pexels-andrew-degarde-148550826-29422232.jpg&fm=jpg"
+      alt="A congregation listening during a church service"
+      loading="lazy"
+      decoding="async"
+    />
+
+    <figcaption className="photo-credit">
+      Illustrative stock photo · Andrew DeGarde / Pexels
+    </figcaption>
+  </figure>
+</div>
+
+           </div></section>
 
     <section className="section section-soft"><div className="container"><SectionTitle eyebrow="JOIN US THIS WEEK" title="Gather with us" text="There is something special about worshipping and growing together. Find a service time that works for you." centered /><div className="service-grid">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><div className="center-action"><Link to="/services" className="btn btn-outline">View service information <ArrowRight size={17} /></Link></div></div></section>
 
