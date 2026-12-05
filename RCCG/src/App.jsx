@@ -541,7 +541,90 @@ function ServicesPage() {
 
 function EmptyContent({ icon, title, text }) { return <div className="empty-content"><div className="empty-icon">{icon}</div><h3>{title}</h3><p>{text}</p></div> }
 function SermonsPage() { return <Layout><PageIntro eyebrow="MESSAGES THAT ENCOURAGE" title="Sermons & messages" text="Listen again, reflect on the Word and be encouraged throughout the week." /><section className="section"><div className="container"><div className="media-feature"><div className="media-feature-icon"><AudioLines size={40} /></div><div><Eyebrow>THE SERMON LIBRARY</Eyebrow><h2>Messages to strengthen your faith.</h2><p>Video and audio messages will be published here by the church media team.</p></div><span className="coming-badge">COMING SOON</span></div><EmptyContent icon={<Headphones size={27} />} title="The sermon library is being prepared" text="Approved recordings can be added here when the church media team is ready." /></div></section></Layout> }
-function EventsPage() { return <Layout><PageIntro eyebrow="LIFE TOGETHER" title="Events & programmes" text="Stay informed about special services, gatherings and programmes at the church." /><section className="section"><div className="container"><div className="event-weekly"><div className="event-weekly-icon"><CalendarCheck size={28} /></div><div><Eyebrow>WEEKLY GATHERINGS</Eyebrow><h2>Make room for fellowship.</h2><p>Our weekly service schedule is listed below. Special programmes will appear here after church approval.</p></div></div><div className="service-grid">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><EmptyContent icon={<CalendarDays size={27} />} title="Special programme announcements will appear here" text="The events team will be able to add dates, descriptions and announcements through the live website dashboard." /></div></section></Layout> }
+
+function EventsPage() {
+  return (
+    <Layout>
+      <PageIntro
+        eyebrow="LIFE TOGETHER"
+        title="Church programmes & events"
+        text="Stay informed about special services, gatherings and programmes at our church."
+      />
+
+      <section className="section">
+        <div className="container">
+
+          <div className="events-welcome">
+            <div className="events-welcome-icon">
+              <CalendarCheck size={32} />
+            </div>
+
+            <div className="events-welcome-copy">
+              <Eyebrow>GROW TOGETHER</Eyebrow>
+              <h2>Make every gathering meaningful.</h2>
+              <p>
+                Church is more than a Sunday gathering. Discover
+                special programmes, opportunities for fellowship
+                and moments to grow together in faith.
+              </p>
+            </div>
+          </div>
+
+          <div className="events-heading">
+            <div>
+              <Eyebrow>STAY CONNECTED</Eyebrow>
+              <h2>Upcoming programmes</h2>
+              <p>
+                Keep an eye on this page for upcoming church
+                programmes and special announcements.
+              </p>
+            </div>
+
+            <span className="events-status">
+              DATES TO BE ANNOUNCED
+            </span>
+          </div>
+
+          <div className="events-empty">
+            <div className="events-empty-icon">
+              <CalendarDays size={30} />
+            </div>
+
+            <h3>No upcoming events published yet.</h3>
+
+            <p>
+              New programmes, dates and announcements
+              will appear here once they have been confirmed
+              by the church.
+            </p>
+
+            <Link to="/contact" className="text-link">
+              Contact the church
+              <ArrowUpRight size={16} />
+            </Link>
+          </div>
+
+          <div className="events-service-link">
+            <div>
+              <Eyebrow>JOIN US THIS WEEK</Eyebrow>
+              <h3>Looking for our regular service times?</h3>
+              <p>
+                Find out when we gather for worship and fellowship.
+              </p>
+            </div>
+
+            <Link to="/services" className="btn btn-primary">
+              View weekly services
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
 function GalleryPage() { return <Layout><PageIntro eyebrow="MOMENTS & MEMORIES" title="Church gallery" text="A place to share moments from worship, fellowship and church programmes." /><section className="section"><div className="container"><div className="gallery-placeholder-grid"><div className="gallery-placeholder gallery-one"><Cross size={34} /><span>WORSHIP & PRAISE</span></div><div className="gallery-placeholder gallery-two"><Users size={34} /><span>FELLOWSHIP</span></div><div className="gallery-placeholder gallery-three"><Church size={34} /><span>CHURCH PROGRAMMES</span></div></div><EmptyContent icon={<ImageIcon size={27} />} title="Church photos will be added here" text="These sample panels show where approved church photographs and videos will appear." /></div></section></Layout> }
 function GivingPage() { return <Layout><PageIntro eyebrow="GIVE WITH A WILLING HEART" title="Giving & support" text="An opportunity to support the work of the church through giving." /><section className="section"><div className="container"><div className="giving-intro"><div className="giving-symbol"><HandHeart size={40} /></div><div><Eyebrow>ONLINE GIVING</Eyebrow><h2>Thank you for supporting the work of the church.</h2><p>This section is designed to provide secure giving options for members and friends of the church.</p></div></div><div className="giving-grid">{['Tithes', 'Offerings', 'Donations', 'Special projects'].map((item) => <article className="giving-card" key={item}><div className="giving-card-icon"><CircleDollarSign /></div><h3>{item}</h3><p>A giving category for {item.toLowerCase()}.</p><span className="muted-label">AFTER CHURCH APPROVAL</span></article>)}</div><div className="notice-box"><LockKeyhole /><div><b>Giving is not active in this preview.</b><p>A church-approved payment account and provider must be configured before real donations can be accepted. This page does not collect payment information.</p></div></div></div></section></Layout> }
 
