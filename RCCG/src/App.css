@@ -542,3 +542,142 @@ main { min-height: 55vh; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+/* =================================
+   HOMEPAGE PHOTOGRAPHY
+================================= */
+
+.hero-visual {
+  min-height: 0;
+  display: block;
+  transform: none;
+}
+
+.hero-photo-frame,
+.welcome-photo-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #eaf0f7;
+  border: 1px solid rgba(11, 36, 71, .1);
+  box-shadow: 0 24px 60px rgba(11, 36, 71, .16);
+}
+
+.hero-photo-frame {
+  height: clamp(340px, 40vw, 510px);
+  border-radius: 22px;
+}
+
+.hero-photo,
+.welcome-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-photo {
+  object-position: center 44%;
+}
+
+.hero-photo-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 72px 28px 48px;
+  color: #fff;
+  background: linear-gradient(
+    transparent,
+    rgba(5, 20, 40, .82)
+  );
+}
+
+.hero-photo-overlay span {
+  color: #e4edf8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+
+.hero-photo-overlay strong {
+  max-width: 360px;
+  font-family: var(--serif);
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.15;
+  font-weight: 500;
+}
+
+.photo-credit {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 4px 7px;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, .88);
+  background: rgba(7, 20, 38, .55);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.welcome-photo-frame {
+  height: 390px;
+  border-radius: 20px;
+}
+
+.welcome-photo {
+  object-position: center;
+}
+
+/* Tablet */
+@media (max-width: 980px) {
+  .hero-visual {
+    min-height: 0;
+    transform: none;
+  }
+
+  .hero-photo-frame {
+    height: clamp(300px, 58vw, 430px);
+  }
+
+  .welcome-photo-frame {
+    height: 360px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 680px) {
+  .hero-photo-frame {
+    height: 300px;
+    border-radius: 16px;
+  }
+
+  .hero-photo-overlay {
+    padding: 55px 18px 42px;
+  }
+
+  .hero-photo-overlay span {
+    font-size: 9px;
+  }
+
+  .hero-photo-overlay strong {
+    font-size: 25px;
+  }
+
+  .welcome-photo-frame {
+    height: 300px;
+    border-radius: 16px;
+  }
+
+  .photo-credit {
+    right: 8px;
+    bottom: 8px;
+    font-size: 8px;
+  }
+}
+
