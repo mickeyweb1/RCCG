@@ -24,40 +24,188 @@ const services = [
   { day: 'Sunday', title: 'Sunday Worship Service', time: '9:00 AM – 12:30 PM', description: 'Come together for worship, teaching and fellowship.' },
 ]
 
-const navItems = [
-  ['Home', '/'], ['About', '/about'], ['Services', '/services'], ['Sermons', '/sermons'],
-  ['Events', '/events'], ['Gallery', '/gallery'], ['Giving', '/giving'], ['Contact', '/contact'],
-]
 
 function Brand({ light = false }) {
   return (
-    <Link to="/" className={`brand ${light ? 'brand-light' : ''}`} aria-label="Redeem Lion of Judah home">
-      {/* Replace this icon with the church's approved logo when supplied. */}
-      <span className="brand-mark"><Cross size={23} /></span>
-      <span className="brand-copy"><strong>REDEEM LION OF JUDAH</strong><small>RCCG · OTA, OGUN STATE</small></span>
+    <Link
+      to="/"
+      className={`brand ${light ? 'brand-light' : ''}`}
+      aria-label="Redeem Lion of Judah home"
+    >
+      <span className="brand-mark" aria-hidden="true">
+        <span className="brand-monogram">RLJ</span>
+      </span>
+
+      <span className="brand-copy">
+        <strong>REDEEM LION OF JUDAH</strong>
+        <small>RCCG PARISH · OTA, OGUN STATE</small>
+      </span>
     </Link>
   )
 }
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+
+  const closeMenu = () => setMenuOpen(false)
+
   return (
     <>
-      <div className="topbar"><div className="container topbar-inner">
-        <span><Clock3 size={14} /> Sunday worship: 9:00 AM – 12:30 PM</span>
-        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noreferrer"><MapPin size={14} /> Ota, Ogun State</a>
-      </div></div>
-      <header className="site-header"><div className="container nav-wrap">
-        <Brand />
-        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
-        <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`}>
-          {navItems.map(([label, path]) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>{label}</NavLink>)}
-          <Link to="/admin-preview" className="nav-admin" onClick={() => setMenuOpen(false)}><LayoutDashboard size={15} /> Admin preview</Link>
-        </nav>
-      </div></header>
+      <div className="topbar">
+        <div className="container topbar-inner">
+          <span>
+            <Clock3 size={14} />
+            Sunday worship: 9:00 AM – 12:30 PM
+          </span>
+
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <MapPin size={14} />
+            Ota, Ogun State
+          </a>
+        </div>
+      </div>
+
+      <header className="site-header">
+        <div className="container nav-wrap">
+
+          <Brand />
+
+          <button
+            className="mobile-menu"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+
+          <nav
+            className={`main-nav ${menuOpen ? 'nav-open' : ''}`}
+            aria-label="Main navigation"
+          >
+            {/* HOME */}
+            <NavLink
+              to="/"
+              end
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              Home
+            </NavLink>
+
+            {/* WHO WE ARE DROPDOWN */}
+            <details className="nav-dropdown">
+              <summary className="nav-link nav-dropdown-trigger">
+                Who We Are
+                <span className="dropdown-caret">⌄</span>
+              </summary>
+
+              <div className="nav-dropdown-menu">
+                <Link to="/about" onClick={closeMenu}>
+                  Overview
+                </Link>
+
+                <Link to="/about#history" onClick={closeMenu}>
+                  Our History
+                </Link>
+
+                <Link to="/about#mission-vision" onClick={closeMenu}>
+                  Mission & Vision
+                </Link>
+
+                <Link to="/about#beliefs" onClick={closeMenu}>
+                  Our Beliefs
+                </Link>
+              </div>
+            </details>
+
+            {/* PROGRAMMES DROPDOWN */}
+            <details className="nav-dropdown">
+              <summary className="nav-link nav-dropdown-trigger">
+                Programmes
+                <span className="dropdown-caret">⌄</span>
+              </summary>
+
+              <div className="nav-dropdown-menu">
+                <Link to="/services" onClick={closeMenu}>
+                  Weekly Services
+                </Link>
+
+                <Link to="/events" onClick={closeMenu}>
+                  Upcoming Programmes & Events
+                </Link>
+              </div>
+            </details>
+
+            {/* SERMONS */}
+            <NavLink
+              to="/sermons"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              Sermons
+            </NavLink>
+
+            {/* CONNECT */}
+            <NavLink
+              to="/contact"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              Connect
+            </NavLink>
+
+            {/* PRAYER REQUEST */}
+            <NavLink
+              to="/prayer"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              Prayer Request
+            </NavLink>
+
+            {/* GIVING */}
+            <NavLink
+              to="/giving"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `nav-link nav-give ${isActive ? 'active' : ''}`
+              }
+            >
+              Give
+            </NavLink>
+
+            {/* LIVESTREAM */}
+            <NavLink
+              to="/live"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `nav-link nav-live ${isActive ? 'active' : ''}`
+              }
+            >
+              <span className="live-indicator" />
+              Live
+            </NavLink>
+
+          </nav>
+        </div>
+      </header>
     </>
   )
 }
+
 
 function Footer() {
   return <footer className="site-footer"><div className="container footer-main">
@@ -111,12 +259,94 @@ function HomePage() {
   </Layout>
 }
 
+
 function AboutPage() {
-  return <Layout><PageIntro eyebrow="GET TO KNOW US" title="A church family with a heart for God." text="Discover the people, faith and vision behind Redeem Lion of Judah Parish." />
-    <section className="section"><div className="container split-content"><div><Eyebrow>WHO WE ARE</Eyebrow><h2>Growing together<br /><em>in Christ.</em></h2><p>{church.name} is a parish of {church.denomination}. We gather to worship God, learn from His Word, pray together and encourage one another in faith.</p><p>Our hope is that everyone who connects with our church will find a welcoming community and opportunities to grow spiritually.</p></div><div className="info-panel"><div className="info-panel-icon"><Cross size={28} /></div><h3>Our heart</h3><p>To be a welcoming community where people can worship God, grow in faith and serve others with love.</p><div className="info-divider" /><span className="muted-label">PARISH PASTOR</span><strong>{church.pastor}</strong><p className="placeholder-note">Please have the church leadership approve the mission and vision wording before publication.</p></div></div></section>
-    <section className="section section-soft"><div className="container"><SectionTitle eyebrow="WHAT MATTERS TO US" title="Rooted in faith. United in love." text="Suggested values for the design preview; the church can replace these with its official values." centered /><div className="value-grid"><Value icon={<BookOpen />} title="God's Word" text="Learning, applying and sharing the truth of Scripture." /><Value icon={<Heart />} title="Love & care" text="Welcoming people and caring for one another." /><Value icon={<HandHeart />} title="Prayer & service" text="Seeking God together and serving our community." /></div></div></section>
-  </Layout>
+  return (
+    <Layout>
+      <PageIntro
+        eyebrow="GET TO KNOW US"
+        title="Who We Are"
+        text="Discover the history, mission, vision and beliefs of Redeem Lion of Judah Parish."
+      />
+
+      <section className="section about-anchor" id="history">
+        <div className="container split-content">
+          <div>
+            <Eyebrow>OUR HISTORY</Eyebrow>
+            <h2>Our story and journey.</h2>
+
+            <p>
+              This section will tell the story of Redeem Lion of Judah
+              Parish, including its beginnings, growth and important
+              milestones.
+            </p>
+
+            <p>
+              The official history will be added after it has been
+              provided and approved by the church leadership.
+            </p>
+          </div>
+
+          <div className="info-panel">
+            <div className="info-panel-icon">
+              <Church size={28} />
+            </div>
+
+            <h3>Redeem Lion of Judah Parish</h3>
+            <p>
+              The Redeemed Christian Church of God
+            </p>
+
+            <span className="muted-label">PARISH PASTOR</span>
+            <strong>{church.pastor}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="section section-soft about-anchor"
+        id="mission-vision"
+      >
+        <div className="container small-container text-center">
+          <Eyebrow>OUR MISSION & VISION</Eyebrow>
+
+          <h2>Our purpose and direction.</h2>
+
+          <p className="body-large">
+            This section will explain the parish's mission, vision
+            and the goals that guide its work.
+          </p>
+
+          <p className="placeholder-note">
+            Official mission and vision statements will be supplied
+            by the church leadership.
+          </p>
+        </div>
+      </section>
+
+      <section className="section about-anchor" id="beliefs">
+        <div className="container small-container text-center">
+          <Eyebrow>OUR BELIEFS</Eyebrow>
+
+          <h2>What we believe.</h2>
+
+          <p className="body-large">
+            This section will explain the biblical and doctrinal
+            beliefs upheld by the church.
+          </p>
+
+          <p className="placeholder-note">
+            The official statement of faith will be added after
+            confirmation by the church leadership.
+          </p>
+        </div>
+      </section>
+
+    </Layout>
+  )
 }
+
+
 function Value({ icon, title, text }) { return <article className="value-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p></article> }
 
 function ServicesPage() {
@@ -133,6 +363,42 @@ function PrayerPage() {
   const [submitted, setSubmitted] = useState(false)
   return <Layout><PageIntro eyebrow="WE ARE HERE TO PRAY WITH YOU" title="Share a prayer request" text="Use this form to show where a prayer request could be submitted to the church prayer team." /><section className="section"><div className="container form-layout"><div className="form-side"><div className="form-side-icon"><HandHeart size={30} /></div><h2>You don't have to pray alone.</h2><p>We believe in praying for one another. Share only what you feel comfortable sharing.</p><div className="privacy-note"><ShieldCheck />Prayer requests should be handled confidentially by authorised church staff.</div></div><form className="site-form" onSubmit={(e) => { e.preventDefault(); setSubmitted(true) }}><span className="demo-label">DEMO FORM · NOT CONNECTED</span><label>Your name <small>(optional)</small><input placeholder="Your name" /></label><label>Prayer request<textarea required rows="5" placeholder="Write your prayer request here..." /></label><button className="btn btn-primary" type="submit">Submit request <Send size={16} /></button>{submitted && <p className="form-feedback">This is a visual demo. Your request has not been sent or stored.</p>}</form></div></section></Layout>
 }
+
+
+function LivePage() {
+  return (
+    <Layout>
+      <PageIntro
+        eyebrow="WATCH WITH US"
+        title="Church livestream"
+        text="Join our worship services online whenever we are broadcasting."
+      />
+
+      <section className="section">
+        <div className="container">
+          <div className="live-preview-panel">
+            <span className="live-page-status">
+              <span className="live-indicator" />
+              NOT BROADCASTING
+            </span>
+
+            <div className="live-player-icon">
+              <PlayCircle size={48} />
+            </div>
+
+            <h2>Our livestream will appear here.</h2>
+
+            <p>
+              When the church begins broadcasting, you will be able
+              to watch the service directly from this page.
+            </p>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
 
 function TestimonialsPage() { return <Layout><PageIntro eyebrow="STORIES OF FAITH" title="Testimonials" text="A space for members to share encouraging stories and testimonies." /><section className="section"><div className="container"><EmptyContent icon={<MessageCircle size={27} />} title="Member stories will appear here" text="Submitted testimonials should be reviewed and approved by authorised church staff before publication." /></div></section></Layout> }
 
@@ -184,9 +450,17 @@ function NotFound() { return <Layout><PageIntro eyebrow="PAGE NOT FOUND" title="
 
 export default function App() {
   return <BrowserRouter><Routes>
-    <Route path="/" element={<HomePage />} /><Route path="/about" element={<AboutPage />} /><Route path="/services" element={<ServicesPage />} />
-    <Route path="/sermons" element={<SermonsPage />} /><Route path="/events" element={<EventsPage />} /><Route path="/gallery" element={<GalleryPage />} />
-    <Route path="/giving" element={<GivingPage />} /><Route path="/prayer" element={<PrayerPage />} /><Route path="/testimonials" element={<TestimonialsPage />} />
-    <Route path="/contact" element={<ContactPage />} /><Route path="/admin-preview" element={<AdminPreviewPage />} /><Route path="*" element={<NotFound />} />
+    <Route path="/" element={<HomePage />} />
+    <Route path="/about" element={<AboutPage />} />
+    <Route path="/services" element={<ServicesPage />} />
+    <Route path="/sermons" element={<SermonsPage />} />
+    <Route path="/events" element={<EventsPage />} />
+    <Route path="/gallery" element={<GalleryPage />} />
+    <Route path="/giving" element={<GivingPage />} />
+    <Route path="/prayer" element={<PrayerPage />} />
+    <Route path="/testimonials" element={<TestimonialsPage />} />
+    <Route path="/contact" element={<ContactPage />} />
+    <Route path="/live" element={<LivePage />} />
+    <Route path="/admin-preview" element={<AdminPreviewPage />} /><Route path="*" element={<NotFound />} />
   </Routes></BrowserRouter>
 }
