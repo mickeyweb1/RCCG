@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowRight, ArrowUpRight, AudioLines, BookOpen, CalendarDays, Check,
-  ChevronRight, Church, Clock3, Cross, HandHeart, Headphones, Heart,
-  Image as ImageIcon, MapPin, Menu, MessageCircle, PlayCircle, ShieldCheck,
+  ArrowRight, ArrowUpRight, AudioLines, CalendarDays, Check,
+  ChevronRight, Church, Clock3, Cross, HandHeart, Headphones,
+  Image as ImageIcon, MapPin, Menu, MessageCircle, Pause, Play, PlayCircle, ShieldCheck,
   Users, X, Bell, FileText, Settings, Activity, Eye,
   Plus, UploadCloud, CircleDollarSign, CalendarCheck, LockKeyhole, Send,
 } from 'lucide-react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
+import './home-premium.css'
 
 // Replace these details only after the church confirms the final public information.
 const church = {
@@ -18,11 +19,68 @@ const church = {
   address: '2 Babatunde Street, Ali Shiba, Sanyo, Ota, Ogun State, Nigeria',
 }
 
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`
+
+// dayIndex: 0 = Sunday ... 6 = Saturday. Times are West Africa Time (WAT, UTC+1).
 const services = [
-  { day: 'Tuesday', title: 'Tuesday Service', time: '6:00 PM – 8:00 PM', description: 'A time to gather, worship and grow in the Word.' },
-  { day: 'Thursday', title: 'Thursday Service', time: '6:00 PM – 8:00 PM', description: 'Join us for fellowship and spiritual growth.' },
-  { day: 'Sunday', title: 'Sunday Worship Service', time: '9:00 AM – 12:30 PM', description: 'Come together for worship, teaching and fellowship.' },
+  { day: 'Tuesday', dayIndex: 2, hour: 18, minute: 0, durationMin: 120, title: 'Tuesday Service', time: '6:00 PM – 8:00 PM', description: 'A time to gather, worship and grow in the Word.' },
+  { day: 'Thursday', dayIndex: 4, hour: 18, minute: 0, durationMin: 120, title: 'Thursday Service', time: '6:00 PM – 8:00 PM', description: 'Join us for fellowship and spiritual growth.' },
+  { day: 'Sunday', dayIndex: 0, hour: 9, minute: 0, durationMin: 210, title: 'Sunday Worship Service', time: '9:00 AM – 12:30 PM', description: 'Come together for worship, teaching and fellowship.' },
 ]
+
+// Hero background. The video loads the first source that works; the photo shows while it loads
+// (and is used as the fallback). To use the church's own footage, add it to public/videos/
+// and put { src: '/videos/hero.mp4', type: 'video/mp4' } first in the sources list.
+const heroMedia = {
+  poster: 'https://images.pexels.com/photos/34595035/pexels-photo-34595035.jpeg?cs=srgb&dl=pexels-caleboquendo-34595035.jpg&fm=jpg',
+  sources: [
+    { src: 'https://assets.mixkit.co/videos/24119/24119-720.mp4', type: 'video/mp4' },
+    { src: 'https://assets.mixkit.co/videos/24119/24119-360.mp4', type: 'video/mp4' },
+  ],
+}
+
+/* ---------- Next-service countdown helpers ---------- */
+const WAT_OFFSET_MS = 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function getNextService(nowMs) {
+  const wat = new Date(nowMs + WAT_OFFSET_MS)
+  const todayStart = Date.UTC(wat.getUTCFullYear(), wat.getUTCMonth(), wat.getUTCDate())
+  const today = wat.getUTCDay()
+
+  let live = null
+  let upcoming = null
+
+  for (const service of services) {
+    const daysAhead = (service.dayIndex - today + 7) % 7
+    let start = todayStart + daysAhead * DAY_MS + (service.hour * 60 + service.minute) * 60000 - WAT_OFFSET_MS
+    const end = start + service.durationMin * 60000
+
+    if (nowMs >= end) start += 7 * DAY_MS
+
+    if (nowMs >= start) {
+      live = { service, start }
+    } else if (!upcoming || start < upcoming.start) {
+      upcoming = { service, start }
+    }
+  }
+
+  return live ? { ...live, live: true } : { ...upcoming, live: false }
+}
+
+const formatWat = (ms, options) =>
+  new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Lagos', ...options }).format(new Date(ms))
+
+function useNow(intervalMs = 1000) {
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs)
+    return () => clearInterval(id)
+  }, [intervalMs])
+
+  return now
+}
 
 // Scrolls to the top on every page change, and to #sections (e.g. /about#history).
 function ScrollManager() {
@@ -120,11 +178,7 @@ function Header() {
             Sunday worship: 9:00 AM – 12:30 PM
           </span>
 
-          <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`}
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href={mapsUrl} target="_blank" rel="noreferrer">
             <MapPin size={14} />
             Ota, Ogun State
           </a>
@@ -205,66 +259,191 @@ function Eyebrow({ children }) { return <span className="eyebrow">{children}</sp
 function PageIntro({ eyebrow, title, text }) { return <section className="page-intro"><div className="container"><Eyebrow>{eyebrow}</Eyebrow><h1>{title}</h1><p>{text}</p><div className="breadcrumbs"><Link to="/">Home</Link><ChevronRight size={14} />{title}</div></div></section> }
 function SectionTitle({ eyebrow, title, text, centered = false }) { return <div className={`section-title ${centered ? 'text-center' : ''}`}><Eyebrow>{eyebrow}</Eyebrow><h2>{title}</h2><p>{text}</p></div> }
 
-function ServiceCard({ service }) {
-  return <article className="service-card"><div className="service-icon"><Church size={23} /></div><span className="service-day">{service.day}</span><h3>{service.title}</h3><div className="service-time"><Clock3 size={16} />{service.time}</div><p>{service.description}</p></article>
+function ServiceCard({ service, isNext = false }) {
+  return <article className={`service-card ${isNext ? 'is-next' : ''}`}>{isNext && <span className="next-badge">NEXT UP</span>}<div className="service-icon"><Church size={23} /></div><span className="service-day">{service.day}</span><h3>{service.title}</h3><div className="service-time"><Clock3 size={16} />{service.time}</div><p>{service.description}</p></article>
 }
 
 function FeatureCard({ icon, title, text, to, link }) {
   return <article className="feature-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p><Link to={to} className="text-link">{link} <ArrowUpRight size={16} /></Link></article>
 }
 
-function HomePage() {
-  return <Layout>
-    <section className="hero-section"><div className="container hero-grid">
-      <div className="hero-copy"><Eyebrow><span className="eyebrow-dot" /> A PLACE OF FAITH, HOPE & LOVE</Eyebrow><h1>Come as you are.<br /><em>Grow in faith.</em></h1>
-        <p className="hero-lead">Welcome to {church.shortName}. We are a church family where you can worship, connect with others and grow in your walk with God.</p>
-        <div className="hero-actions"><Link className="btn btn-primary" to="/services">Plan your visit <ArrowRight size={17} /></Link><Link className="btn btn-outline" to="/about">Discover our church</Link></div>
-        <div className="hero-note"><ShieldCheck size={17} />You are welcome here. We look forward to meeting you.</div>
+/* ---------- Home page: hero pieces ---------- */
+function HeroMedia() {
+  const videoRef = useRef(null)
+  const [ready, setReady] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [reducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+
+  const toggle = () => {
+    const video = videoRef.current
+    if (!video) return
+    if (video.paused) video.play().catch(() => {})
+    else video.pause()
+  }
+
+  return (
+    <>
+      <div className="hero-media" aria-hidden="true">
+        <img className="hero-media-poster" src={heroMedia.poster} alt="" />
+
+        {!reducedMotion && (
+          <video
+            ref={videoRef}
+            className={`hero-media-video ${ready ? 'is-ready' : ''}`}
+            poster={heroMedia.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onCanPlay={() => setReady(true)}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+          >
+            {heroMedia.sources.map((source) => (
+              <source key={source.src} src={source.src} type={source.type} />
+            ))}
+          </video>
+        )}
+
+        <div className="hero-media-scrim" />
       </div>
-     
-<div className="hero-visual">
-  <figure className="hero-photo-frame">
-    <img
-      className="hero-photo"
-      src="https://images.pexels.com/photos/34595035/pexels-photo-34595035.jpeg?cs=srgb&dl=pexels-caleboquendo-34595035.jpg&fm=jpg"
-      alt="Congregation gathered for a contemporary worship service"
-      fetchPriority="high"
-    />
 
-    <div className="hero-photo-overlay">
-      <span>WORSHIP · WORD · FELLOWSHIP</span>
-      <strong>Faith grows in community.</strong>
+      {!reducedMotion && ready && (
+        <button
+          type="button"
+          className="hero-video-toggle"
+          onClick={toggle}
+          aria-label={playing ? 'Pause background video' : 'Play background video'}
+        >
+          {playing ? <Pause size={18} /> : <Play size={18} />}
+        </button>
+      )}
+    </>
+  )
+}
+
+function NextServiceCard() {
+  const now = useNow()
+  const { service, start, live } = getNextService(now)
+
+  const total = Math.max(0, Math.floor((start - now) / 1000))
+  const parts = [
+    ['Days', Math.floor(total / 86400)],
+    ['Hours', Math.floor((total % 86400) / 3600)],
+    ['Min', Math.floor((total % 3600) / 60)],
+    ['Sec', total % 60],
+  ]
+
+  const dateText = formatWat(start, { weekday: 'long', month: 'short', day: 'numeric' })
+  const timeText = formatWat(start, { hour: 'numeric', minute: '2-digit', hour12: true })
+
+  return (
+    <aside className="next-service" aria-label="Next church service">
+      <span className="next-service-kicker">
+        {live ? (
+          <><span className="live-indicator" /> HAPPENING NOW</>
+        ) : (
+          'NEXT SERVICE · STARTS IN'
+        )}
+      </span>
+
+      <h2>{service.title}</h2>
+      <p className="next-service-when"><CalendarDays size={16} />{dateText} · {timeText} WAT</p>
+
+      {live ? (
+        <Link className="btn btn-gold next-service-live" to="/live">
+          Join online <ArrowRight size={17} />
+        </Link>
+      ) : (
+        <div className="countdown" role="timer">
+          {parts.map(([label, value]) => (
+            <div className="countdown-box" key={label}>
+              <strong>{String(value).padStart(2, '0')}</strong>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <a className="next-service-link" href={mapsUrl} target="_blank" rel="noreferrer">
+        <MapPin size={15} /> Get directions <ArrowUpRight size={15} />
+      </a>
+    </aside>
+  )
+}
+
+function QuickActions() {
+  return (
+    <div className="quick-actions-bar">
+      <div className="container">
+        <nav className="quick-actions" aria-label="Quick links">
+          <Link to="/live" className="quick-pill pill-live"><span className="live-indicator" />Watch live</Link>
+          <Link to="/sermons" className="quick-pill"><AudioLines size={17} />Sermons</Link>
+          <Link to="/prayer" className="quick-pill"><HandHeart size={17} />Prayer request</Link>
+          <Link to="/giving" className="quick-pill pill-give"><CircleDollarSign size={17} />Give</Link>
+          <Link to="/contact" className="quick-pill"><MapPin size={17} />Plan your visit</Link>
+        </nav>
+      </div>
     </div>
+  )
+}
 
-    <figcaption className="photo-credit">
-      Illustrative stock photo · Caleb Oquendo / Pexels
-    </figcaption>
-  </figure>
-</div>
+function HomePage() {
+  const [nextTitle] = useState(() => getNextService(Date.now()).service.title)
 
-    </div><div className="hero-bottom"><div className="container hero-bottom-inner"><span>THE REDEEMED CHRISTIAN CHURCH OF GOD</span><i /><span>REDEEM LION OF JUDAH PARISH</span></div></div></section>
+  return <Layout>
+    <section className="hero-premium">
+      <HeroMedia />
+
+      <div className="container hero-premium-grid">
+        <div className="hero-premium-copy">
+          <Eyebrow><span className="eyebrow-dot" /> RCCG · REDEEM LION OF JUDAH PARISH</Eyebrow>
+          <h1>Come as you are.<br /><em>Grow in faith.</em></h1>
+          <p className="hero-lead">Welcome to {church.shortName}. We are a church family where you can worship, connect with others and grow in your walk with God.</p>
+
+          <blockquote className="hero-scripture">
+            <p>Jesus Christ the same yesterday, and to day, and for ever.</p>
+            <cite>HEBREWS 13:8</cite>
+          </blockquote>
+
+          <div className="hero-actions">
+            <Link className="btn btn-gold" to="/services">Plan your visit <ArrowRight size={17} /></Link>
+            <Link className="btn btn-ghost" to="/about">Discover our church</Link>
+          </div>
+        </div>
+
+        <NextServiceCard />
+      </div>
+
+      <QuickActions />
+    </section>
 
     <section className="section"><div className="container welcome-grid">
-         
-<div className="welcome-visual">
-  <figure className="welcome-photo-frame">
-    <img
-      className="welcome-photo"
-      src="https://images.pexels.com/photos/29422232/pexels-photo-29422232.jpeg?cs=srgb&dl=pexels-andrew-degarde-148550826-29422232.jpg&fm=jpg"
-      alt="A congregation listening during a church service"
-      loading="lazy"
-      decoding="async"
-    />
+      <div className="welcome-visual">
+        <figure className="welcome-photo-frame">
+          <img
+            className="welcome-photo"
+            src="https://images.pexels.com/photos/29422232/pexels-photo-29422232.jpeg?cs=srgb&dl=pexels-andrew-degarde-148550826-29422232.jpg&fm=jpg"
+            alt="A congregation listening during a church service"
+            loading="lazy"
+            decoding="async"
+          />
 
-    <figcaption className="photo-credit">
-      Illustrative stock photo · Andrew DeGarde / Pexels
-    </figcaption>
-  </figure>
-</div>
+          <figcaption className="photo-credit">
+            Illustrative stock photo · Andrew DeGarde / Pexels
+          </figcaption>
+        </figure>
 
-           </div></section>
+        <div className="welcome-stamp">RCCG<br /><b>RLJ</b><br />OTA</div>
+      </div>
 
-    <section className="section section-soft"><div className="container"><SectionTitle eyebrow="JOIN US THIS WEEK" title="Gather with us" text="There is something special about worshipping and growing together. Find a service time that works for you." centered /><div className="service-grid">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><div className="center-action"><Link to="/services" className="btn btn-outline">View service information <ArrowRight size={17} /></Link></div></div></section>
+      <div className="welcome-copy"><Eyebrow>WELCOME TO OUR CHURCH</Eyebrow><h2>A community built on<br /><em>faith and love.</em></h2><p>At {church.shortName}, our desire is to create a place where people can encounter God, build meaningful relationships and find encouragement for everyday life.</p><p>Whether you are visiting for the first time or have been part of the church family for years, there is a place for you here.</p><div className="pastor-sign"><span className="pastor-avatar"><Users size={21} /></span><span><b>{church.pastor}</b><small>Parish Pastor</small></span></div><Link to="/about" className="text-link">Learn more about us <ArrowUpRight size={16} /></Link></div>
+    </div></section>
+
+    <section className="section section-dark"><div className="container"><SectionTitle eyebrow="JOIN US THIS WEEK" title="Gather with us" text="There is something special about worshipping and growing together. Find a service time that works for you." centered /><div className="service-grid">{services.map((service) => <ServiceCard key={service.day} service={service} isNext={service.title === nextTitle} />)}</div><div className="center-action"><Link to="/services" className="btn btn-outline">View service information <ArrowRight size={17} /></Link></div></div></section>
 
     <section className="section"><div className="container"><SectionTitle eyebrow="EXPLORE OUR CHURCH" title="Stay connected" text="Find messages, church programmes and ways to take part in the life of our church." centered /><div className="feature-grid">
       <FeatureCard icon={<PlayCircle />} title="Sermons & messages" text="Watch or listen to messages and revisit teachings from our services." to="/sermons" link="Explore sermons" />
@@ -357,7 +536,7 @@ function AboutPage() {
 }
 
 function ServicesPage() {
-  return <Layout><PageIntro eyebrow="WORSHIP WITH US" title="There is a seat for you." text="We would be glad to welcome you at one of our weekly services." /><section className="section"><div className="container"><div className="service-grid service-grid-page">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><div className="note-panel"><div className="note-icon"><MapPin /></div><div><h3>Where we meet</h3><p>{church.address}</p><a className="text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={16} /></a></div></div></div></section><section className="section section-soft"><div className="container small-container text-center"><Eyebrow>YOUR FIRST VISIT</Eyebrow><h2>Come just as you are.</h2><p className="body-large">You don't need to know everything or have everything figured out. Come and worship with us. We look forward to welcoming you.</p><Link to="/contact" className="btn btn-primary">Ask us a question <ArrowRight size={17} /></Link></div></section></Layout>
+  return <Layout><PageIntro eyebrow="WORSHIP WITH US" title="There is a seat for you." text="We would be glad to welcome you at one of our weekly services." /><section className="section"><div className="container"><div className="service-grid service-grid-page">{services.map((service) => <ServiceCard key={service.day} service={service} />)}</div><div className="note-panel"><div className="note-icon"><MapPin /></div><div><h3>Where we meet</h3><p>{church.address}</p><a className="text-link" href={mapsUrl} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={16} /></a></div></div></div></section><section className="section section-soft"><div className="container small-container text-center"><Eyebrow>YOUR FIRST VISIT</Eyebrow><h2>Come just as you are.</h2><p className="body-large">You don't need to know everything or have everything figured out. Come and worship with us. We look forward to welcoming you.</p><Link to="/contact" className="btn btn-primary">Ask us a question <ArrowRight size={17} /></Link></div></section></Layout>
 }
 
 function EmptyContent({ icon, title, text }) { return <div className="empty-content"><div className="empty-icon">{icon}</div><h3>{title}</h3><p>{text}</p></div> }
@@ -408,13 +587,12 @@ function LivePage() {
 function TestimonialsPage() { return <Layout><PageIntro eyebrow="STORIES OF FAITH" title="Testimonials" text="A space for members to share encouraging stories and testimonies." /><section className="section"><div className="container"><EmptyContent icon={<MessageCircle size={27} />} title="Member stories will appear here" text="Submitted testimonials should be reviewed and approved by authorised church staff before publication." /></div></section></Layout> }
 
 function ContactPage() {
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`
   return <Layout><PageIntro eyebrow="WE WOULD LOVE TO HEAR FROM YOU" title="Get in touch" text="Have a question or planning to visit? Find our location and service times." /><section className="section"><div className="container contact-grid"><div className="contact-details">
-    <div className="contact-card"><span className="contact-icon"><MapPin /></span><div><h3>Church location</h3><p>{church.address}</p><a href={mapUrl} target="_blank" rel="noreferrer" className="text-link">Open in Google Maps <ArrowUpRight size={15} /></a></div></div>
+    <div className="contact-card"><span className="contact-icon"><MapPin /></span><div><h3>Church location</h3><p>{church.address}</p><a href={mapsUrl} target="_blank" rel="noreferrer" className="text-link">Open in Google Maps <ArrowUpRight size={15} /></a></div></div>
     <div className="contact-card"><span className="contact-icon"><Clock3 /></span><div><h3>Weekly service times</h3>{services.map((s) => <p key={s.day}><b>{s.day}:</b> {s.time}</p>)}</div></div>
     <div className="contact-card"><span className="contact-icon"><Users /></span><div><h3>Parish pastor</h3><p>{church.pastor}</p></div></div>
     <div className="notice-box"><ShieldCheck /><div><b>Contact details</b><p>Official telephone, email and social media details can be added when supplied and approved by the church.</p></div></div>
-  </div><div className="map-card"><div className="map-art"><div className="map-grid" /><span className="map-pin"><MapPin size={32} fill="currentColor" /></span><span className="map-label">REDEEM LION OF JUDAH</span></div><div className="map-card-bottom"><div><b>Visit us in Ota</b><small>Ogun State, Nigeria</small></div><a href={mapUrl} target="_blank" rel="noreferrer" className="round-link" aria-label="Open directions"><ArrowUpRight /></a></div></div></div></section></Layout>
+  </div><div className="map-card"><div className="map-art"><div className="map-grid" /><span className="map-pin"><MapPin size={32} fill="currentColor" /></span><span className="map-label">REDEEM LION OF JUDAH</span></div><div className="map-card-bottom"><div><b>Visit us in Ota</b><small>Ogun State, Nigeria</small></div><a href={mapsUrl} target="_blank" rel="noreferrer" className="round-link" aria-label="Open directions"><ArrowUpRight /></a></div></div></div></section></Layout>
 }
 
 const roleExamples = [
