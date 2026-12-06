@@ -492,3 +492,72 @@
   }
 }
 
+
+/* =========================================
+   MOBILE SERVICE CARDS
+========================================= */
+
+@media (max-width: 680px) {
+  .section-dark .section-title {
+    margin-bottom: 30px;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .section-dark .service-card {
+    padding: 25px 21px;
+    border-radius: 17px;
+  }
+
+  .section-dark .service-card::before {
+    left: 21px;
+    right: 21px;
+  }
+
+  .section-dark .service-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    margin-bottom: 16px;
+  }
+
+  .service-day {
+    font-size: 11px;
+  }
+
+  .section-dark .service-card h3 {
+    font-size: 21px;
+    margin: 7px 0 12px;
+    padding-right: 75px;
+  }
+
+  .section-dark .service-time {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+
+  .section-dark .service-card p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .next-badge {
+    top: 19px;
+    right: 17px;
+    font-size: 9px;
+    padding: 5px 9px;
+  }
+
+  .section-dark .center-action {
+    margin-top: 28px;
+  }
+
+  .section-dark .center-action .btn {
+    width: 100%;
+    font-size: 13px;
+  }
+}
+
