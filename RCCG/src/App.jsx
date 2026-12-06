@@ -5,10 +5,12 @@ import {
   Image as ImageIcon, MapPin, Menu, MessageCircle, Pause, Play, PlayCircle, ShieldCheck,
   Users, X, Bell, FileText, Settings, Activity, Eye,
   Plus, UploadCloud, CircleDollarSign, CalendarCheck, LockKeyhole, Send, Download,
+  User, Globe, Megaphone, Maximize2,
 } from 'lucide-react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import './home-premium.css'
+import './programmes.css'
 import churchLogo from './assets/logo.jpg'
 
 // Replace these details only after the church confirms the final public information.
@@ -29,19 +31,41 @@ const services = [
   { day: 'Sunday', dayIndex: 0, hour: 9, minute: 0, durationMin: 210, title: 'Sunday Worship Service', time: '9:00 AM – 12:30 PM', description: 'Come together for worship, teaching and fellowship.' },
 ]
 
-// Add church-approved programmes here when they are announced.
+// ---------------------------------------------------------------------------
+// UPCOMING PROGRAMMES  (the cards on the home page and the Events page)
+//
+// To add a programme: copy one block, change the details, and save the flyer image
+// in  public/flyers/  (for example public/flyers/my-programme.jpg).
+// Required: id, title, dateLabel, startDate (YYYY-MM-DD). endDate is optional for 1-day events.
+// Optional: category, theme, themeVerse, time, venue, minister, audience, focus,
+//           description, flyerUrl, learnMoreUrl.
+// Programmes disappear by themselves the day after their endDate.
+// ---------------------------------------------------------------------------
 const upcomingProgrammes = [
-  // Example structure for future events:
-  // {
-  //   id: 1,
-  //   title: 'Programme title',
-  //   category: 'SPECIAL PROGRAMME',
-  //   date: 'Date of programme',
-  //   time: 'Time of programme',
-  //   venue: church.address,
-  //   description: 'Programme description.',
-  //   flyerUrl: '/flyers/programme-flyer.jpg',
-  // },
+  {
+    id: 'holy-ghost-congress-2026',
+    title: 'Holy Ghost Congress 2026',
+    dateLabel: '7th – 12th December 2026',
+    startDate: '2026-12-07',
+    endDate: '2026-12-12',
+    theme: 'The Lord of Hosts',
+    venue: 'Redemption City, KM 46 Lagos–Ibadan Expressway',
+    minister: 'Pastor E.A. Adeboye ministering',
+    flyerUrl: '/flyers/holy-ghost-congress-2026.jpg',
+    // learnMoreUrl: 'https://...',
+  },
+  {
+    id: 'lets-go-a-fishing-2026',
+    title: "Let's Go A Fishing",
+    dateLabel: '22nd – 27th December 2026',
+    startDate: '2026-12-22',
+    endDate: '2026-12-27',
+    theme: 'Great Joy',
+    themeVerse: 'Acts 8:8, Luke 2:10–11',
+    audience: 'All parishes, areas, zones, provinces, regions & continents',
+    focus: 'Evangelism outreach',
+    flyerUrl: '/flyers/lets-go-a-fishing-2026.jpg',
+  },
 ]
 
 // Hero background. The video loads the first source that works; the photo shows while it loads
@@ -96,6 +120,34 @@ function useNow(intervalMs = 1000) {
   }, [intervalMs])
 
   return now
+}
+
+/* ---------- Programme helpers ---------- */
+const watDateString = (nowMs) => new Date(nowMs + WAT_OFFSET_MS).toISOString().slice(0, 10)
+const isoDayNumber = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / DAY_MS)
+
+// Programmes that have not finished yet, soonest first.
+function getVisibleProgrammes(nowMs) {
+  const today = watDateString(nowMs)
+
+  return upcomingProgrammes
+    .filter((programme) => (programme.endDate || programme.startDate) >= today)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+}
+
+function getProgrammeStatus(programme, nowMs) {
+  if (!programme.startDate) return { key: 'none', label: '' }
+
+  const today = watDateString(nowMs)
+  const end = programme.endDate || programme.startDate
+
+  if (programme.startDate <= today && end >= today) return { key: 'live', label: 'HAPPENING NOW' }
+
+  const untilStart = isoDayNumber(programme.startDate) - isoDayNumber(today)
+  if (untilStart === 1) return { key: 'soon', label: 'STARTS TOMORROW' }
+  if (untilStart > 1 && untilStart <= 21) return { key: 'soon', label: `IN ${untilStart} DAYS` }
+
+  return { key: 'later', label: '' }
 }
 
 // Scrolls to the top on every page change, and to #sections (e.g. /about#history).
@@ -210,27 +262,27 @@ function Header() {
           <Brand />
 
           <div className="mobile-header-actions">
-  <NavLink
-    to="/giving"
-    onClick={closeMenu}
-    className={({ isActive }) =>
-      `mobile-header-action mobile-give ${isActive ? 'active' : ''}`
-    }
-  >
-    Give
-  </NavLink>
+            <NavLink
+              to="/giving"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `mobile-header-action mobile-give ${isActive ? 'active' : ''}`
+              }
+            >
+              Give
+            </NavLink>
 
-  <NavLink
-    to="/live"
-    onClick={closeMenu}
-    className={({ isActive }) =>
-      `mobile-header-action mobile-live ${isActive ? 'active' : ''}`
-    }
-  >
-    <span className="live-indicator" />
-    Live
-  </NavLink>
-</div>
+            <NavLink
+              to="/live"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `mobile-header-action mobile-live ${isActive ? 'active' : ''}`
+              }
+            >
+              <span className="live-indicator" />
+              Live
+            </NavLink>
+          </div>
 
           <button
             className="mobile-menu"
@@ -434,126 +486,181 @@ function QuickActions() {
   )
 }
 
+/* ---------- Upcoming programmes ---------- */
+function ProgrammeCard({ programme, now }) {
+  const [lightbox, setLightbox] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
 
-function ProgrammeCard({ programme }) {
+  const status = getProgrammeStatus(programme, now)
+  const hasFlyer = Boolean(programme.flyerUrl) && !imageFailed
+
+  // Lightbox: close with Escape, lock page scrolling while it is open.
+  useEffect(() => {
+    if (!lightbox) return undefined
+
+    const onKey = (event) => {
+      if (event.key === 'Escape') setLightbox(false)
+    }
+    const previousOverflow = document.body.style.overflow
+
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [lightbox])
+
+  const chips = [
+    programme.time && [Clock3, programme.time],
+    programme.venue && [MapPin, programme.venue],
+    programme.minister && [User, programme.minister],
+    programme.audience && [Globe, programme.audience],
+    programme.focus && [Megaphone, programme.focus],
+  ].filter(Boolean)
+
   return (
-    <article className="programme-card">
-      <div className="programme-flyer-column">
-        <div className="programme-flyer">
-          {programme.flyerUrl ? (
+    <article className="pg-card">
+      <div className="pg-flyer">
+        {hasFlyer ? (
+          <>
             <img
               src={programme.flyerUrl}
               alt={`${programme.title} official flyer`}
               loading="lazy"
+              onError={() => setImageFailed(true)}
             />
-          ) : (
-            <div className="programme-flyer-placeholder">
-              <span className="flyer-placeholder-brand">
-                REDEEM LION OF JUDAH
-              </span>
 
-              <div className="flyer-placeholder-icon">
-                <CalendarDays size={42} />
-              </div>
-
-              <h3>Programme flyer</h3>
-              <p>Official flyer will appear here.</p>
-            </div>
-          )}
-        </div>
-
-        {programme.flyerUrl ? (
-          <a
-            href={programme.flyerUrl}
-            download
-            className="programme-download"
-          >
-            <Download size={17} />
-            Download flyer
-          </a>
+            <button
+              type="button"
+              className="pg-view"
+              onClick={() => setLightbox(true)}
+            >
+              <Maximize2 size={15} />
+              View full size
+            </button>
+          </>
         ) : (
-          <button
-            type="button"
-            className="programme-download"
-            disabled
-          >
-            <Download size={17} />
-            Flyer not available yet
-          </button>
+          <div className="pg-flyer-placeholder">
+            <span className="pg-flyer-brand">REDEEM LION OF JUDAH</span>
+            <div className="pg-flyer-icon"><CalendarDays size={40} /></div>
+            <strong>Official flyer coming soon</strong>
+          </div>
+        )}
+
+        {status.label && (
+          <span className={`pg-badge pg-badge-${status.key}`}>
+            {status.key === 'live' && <span className="live-indicator" />}
+            {status.label}
+          </span>
         )}
       </div>
 
-      <div className="programme-information">
-        <span className="programme-category">
-          {programme.category || 'UPCOMING PROGRAMME'}
-        </span>
+      <div className="pg-body">
+        <span className="pg-date">{programme.dateLabel}</span>
 
-        <h3>{programme.title}</h3>
+        <h3 className="pg-title">{programme.title}</h3>
 
-        <p className="programme-description">
-          {programme.description}
-        </p>
+        {programme.theme && (
+          <p className="pg-theme">
+            Theme: <strong>{programme.theme}</strong>
+            {programme.themeVerse && <span> · {programme.themeVerse}</span>}
+          </p>
+        )}
 
-        <div className="programme-details">
-          <div>
-            <CalendarDays size={19} />
-            <span>
-              <small>DATE</small>
-              <strong>{programme.date}</strong>
-            </span>
+        {programme.description && (
+          <p className="pg-description">{programme.description}</p>
+        )}
+
+        {chips.length > 0 && (
+          <div className="pg-chips">
+            {chips.map(([Icon, text]) => (
+              <div className="pg-chip" key={text}>
+                <Icon size={18} />
+                <span>{text}</span>
+              </div>
+            ))}
           </div>
+        )}
 
-          <div>
-            <Clock3 size={19} />
-            <span>
-              <small>TIME</small>
-              <strong>{programme.time}</strong>
-            </span>
+        {(hasFlyer || programme.learnMoreUrl) && (
+          <div className="pg-actions">
+            {hasFlyer && (
+              <a className="pg-download" href={programme.flyerUrl} download>
+                <Download size={18} />
+                Download flyer
+              </a>
+            )}
+
+            {programme.learnMoreUrl && (
+              <a
+                className="pg-learn"
+                href={programme.learnMoreUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Learn more <ArrowRight size={16} />
+              </a>
+            )}
           </div>
-
-          <div>
-            <MapPin size={19} />
-            <span>
-              <small>VENUE</small>
-              <strong>{programme.venue}</strong>
-            </span>
-          </div>
-        </div>
-
-        <p className="programme-note">
-          Check this page for updates and announcements.
-        </p>
+        )}
       </div>
+
+      {lightbox && (
+        <div
+          className="pg-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${programme.title} flyer`}
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            type="button"
+            className="pg-lightbox-close"
+            aria-label="Close flyer"
+            onClick={() => setLightbox(false)}
+          >
+            <X size={22} />
+          </button>
+
+          <img
+            src={programme.flyerUrl}
+            alt={`${programme.title} official flyer`}
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      )}
     </article>
   )
 }
 
 function UpcomingProgrammesSection() {
+  const now = Date.now()
+  const visible = getVisibleProgrammes(now).slice(0, 2)
+
   const placeholder = {
+    id: 'coming-soon',
     title: 'Our next programme will be announced soon.',
-    date: 'To be announced',
-    time: 'To be announced',
-    venue: church.shortName,
+    dateLabel: 'Date to be announced',
     description:
       'Stay connected with us. Details of our next special programme and its official flyer will be published here.',
+    venue: church.shortName,
   }
 
-  const programmes = upcomingProgrammes.length
-    ? upcomingProgrammes
-    : [placeholder]
+  const programmes = visible.length ? visible : [placeholder]
 
   return (
-    <section className="section home-programmes">
+    <section className="section pg-section">
       <div className="container">
-
-        <div className="home-programmes-heading">
+        <div className="pg-heading">
           <div>
             <Eyebrow>WHAT'S HAPPENING</Eyebrow>
             <h2>Upcoming programmes.</h2>
             <p>
-              Be part of our special gatherings, services
-              and programmes. Find out what's coming up
-              at Redeem Lion of Judah.
+              Be part of our special gatherings, conventions and
+              outreaches. Find out what's coming up and download
+              the official flyers.
             </p>
           </div>
 
@@ -563,20 +670,15 @@ function UpcomingProgrammesSection() {
           </Link>
         </div>
 
-        <div className="programme-list">
+        <div className="pg-grid">
           {programmes.map((programme) => (
-            <ProgrammeCard
-              key={programme.id || programme.title}
-              programme={programme}
-            />
+            <ProgrammeCard key={programme.id} programme={programme} now={now} />
           ))}
         </div>
-
       </div>
     </section>
   )
 }
-
 
 function HomePage() {
   const [nextTitle] = useState(() => getNextService(Date.now()).service.title)
@@ -732,6 +834,9 @@ function EmptyContent({ icon, title, text }) { return <div className="empty-cont
 function SermonsPage() { return <Layout><PageIntro eyebrow="MESSAGES THAT ENCOURAGE" title="Sermons & messages" text="Listen again, reflect on the Word and be encouraged throughout the week." /><section className="section"><div className="container"><div className="media-feature"><div className="media-feature-icon"><AudioLines size={40} /></div><div><Eyebrow>THE SERMON LIBRARY</Eyebrow><h2>Messages to strengthen your faith.</h2><p>Video and audio messages will be published here by the church media team.</p></div><span className="coming-badge">COMING SOON</span></div><EmptyContent icon={<Headphones size={27} />} title="The sermon library is being prepared" text="Approved recordings can be added here when the church media team is ready." /></div></section></Layout> }
 
 function EventsPage() {
+  const now = Date.now()
+  const programmes = getVisibleProgrammes(now)
+
   return (
     <Layout>
       <PageIntro
@@ -770,28 +875,38 @@ function EventsPage() {
             </div>
 
             <span className="events-status">
-              DATES TO BE ANNOUNCED
+              {programmes.length
+                ? `${programmes.length} UPCOMING`
+                : 'DATES TO BE ANNOUNCED'}
             </span>
           </div>
 
-          <div className="events-empty">
-            <div className="events-empty-icon">
-              <CalendarDays size={30} />
+          {programmes.length ? (
+            <div className="pg-grid">
+              {programmes.map((programme) => (
+                <ProgrammeCard key={programme.id} programme={programme} now={now} />
+              ))}
             </div>
+          ) : (
+            <div className="events-empty">
+              <div className="events-empty-icon">
+                <CalendarDays size={30} />
+              </div>
 
-            <h3>No upcoming events published yet.</h3>
+              <h3>No upcoming events published yet.</h3>
 
-            <p>
-              New programmes, dates and announcements
-              will appear here once they have been confirmed
-              by the church.
-            </p>
+              <p>
+                New programmes, dates and announcements
+                will appear here once they have been confirmed
+                by the church.
+              </p>
 
-            <Link to="/contact" className="text-link">
-              Contact the church
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
+              <Link to="/contact" className="text-link">
+                Contact the church
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
+          )}
 
           <div className="events-service-link">
             <div>
