@@ -311,3 +311,114 @@
   background: #d92d20;
   border-color: #d92d20;
 }
+
+
+.programme-flyer-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.programme-flyer-placeholder {
+  position: relative;
+  min-height: 420px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 18px;
+  text-align: center;
+  color: white;
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(54, 111, 174, .55),
+      transparent 55%
+    ),
+    linear-gradient(145deg, #0b2447, #174d80);
+  border: 1px solid #d8e2ed;
+  border-radius: 13px;
+}
+
+.flyer-brand {
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.flyer-decoration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17px;
+}
+
+.flyer-decoration > span {
+  color: #e2c887;
+  font-size: 18px;
+  letter-spacing: .25em;
+}
+
+.flyer-decoration h3 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--serif);
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.12;
+}
+
+.flyer-gold-line {
+  width: 65px;
+  height: 2px;
+  background: #c8a04a;
+}
+
+.flyer-decoration p {
+  color: #e8d9b7;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+
+.flyer-date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flyer-date strong {
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 31px;
+}
+
+.flyer-date span,
+.flyer-footer {
+  color: #e5d4a9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.programme-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px;
+  color: #fff;
+  background: #1f5fae;
+  border: 0;
+  border-radius: 9px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.programme-download:hover {
+  background: #174d8c;
+}
+
