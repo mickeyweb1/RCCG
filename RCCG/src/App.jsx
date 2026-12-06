@@ -261,7 +261,41 @@ function Brand({ light = false }) {
 }
 
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
+  
+const [menuOpen, setMenuOpen] = useState(false)
+const navRef = useRef(null)
+
+useEffect(() => {
+  if (!menuOpen) return
+
+  const handleOutsideClick = (event) => {
+    if (navRef.current && !navRef.current.contains(event.target)) {
+      setMenuOpen(false)
+    }
+  }
+
+  const handleEscape = (event) => {
+    if (event.key === 'Escape') {
+      setMenuOpen(false)
+    }
+  }
+
+  const handleResize = () => {
+    if (window.innerWidth > 980) {
+      setMenuOpen(false)
+    }
+  }
+
+  document.addEventListener('pointerdown', handleOutsideClick)
+  document.addEventListener('keydown', handleEscape)
+  window.addEventListener('resize', handleResize)
+
+  return () => {
+    document.removeEventListener('pointerdown', handleOutsideClick)
+    document.removeEventListener('keydown', handleEscape)
+    window.removeEventListener('resize', handleResize)
+  }
+}, [menuOpen])
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -285,7 +319,7 @@ function Header() {
       </div>
 
       <header className="site-header">
-        <div className="container nav-wrap">
+       <div className="container nav-wrap" ref={navRef}>
           <Brand />
 
           <div className="mobile-header-actions">
