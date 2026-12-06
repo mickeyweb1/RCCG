@@ -337,3 +337,158 @@
   .welcome-visual .welcome-photo-frame { height: 320px; border-radius: 16px; }
   .welcome-visual .welcome-stamp { width: 92px; height: 92px; }
 }
+
+
+/* =========================================
+   HOMEPAGE MOBILE IMPROVEMENTS
+========================================= */
+
+@media (max-width: 680px) {
+  /* Hero section */
+  .hero-premium {
+    min-height: auto;
+    padding: 54px 0 118px;
+    align-items: flex-start;
+  }
+
+  .hero-premium-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .hero-premium-copy {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero-premium-copy > .eyebrow {
+    font-size: 10px;
+    letter-spacing: .11em;
+    line-height: 1.7;
+  }
+
+  .hero-premium-copy h1 {
+    font-size: clamp(39px, 10vw, 48px);
+    line-height: 1.08;
+    margin: 18px 0;
+  }
+
+  .hero-premium .hero-lead {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  /* Scripture */
+  .hero-scripture {
+    margin-top: 22px;
+    padding-left: 15px;
+  }
+
+  .hero-scripture p {
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .hero-scripture cite {
+    font-size: 10px;
+  }
+
+  /* Hero buttons */
+  .hero-premium .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 11px;
+    margin-top: 25px;
+  }
+
+  .hero-premium .hero-actions .btn {
+    width: 100%;
+    min-height: 50px;
+  }
+
+  /* Next service card */
+  .next-service {
+    width: 100%;
+    padding: 23px 18px;
+    border-radius: 19px;
+  }
+
+  .next-service-kicker {
+    font-size: 10px;
+    letter-spacing: .12em;
+  }
+
+  .next-service h2 {
+    font-size: 27px;
+  }
+
+  .next-service-when {
+    font-size: 13px;
+    line-height: 1.6;
+    align-items: flex-start;
+  }
+
+  /* Countdown */
+  .countdown {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .countdown-box {
+    padding: 12px 2px;
+    border-radius: 11px;
+  }
+
+  .countdown-box strong {
+    font-size: 25px;
+  }
+
+  .countdown-box span {
+    font-size: 9px;
+    letter-spacing: .05em;
+  }
+
+  /* Quick links */
+  .quick-actions-bar {
+    bottom: 15px;
+  }
+
+  .quick-actions {
+    gap: 8px;
+    padding: 5px 16px 8px;
+    margin-inline: -16px;
+  }
+
+  .quick-pill {
+    padding: 11px 15px;
+    font-size: 12px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .hero-premium {
+    padding-top: 42px;
+  }
+
+  .hero-premium-copy h1 {
+    font-size: 37px;
+  }
+
+  .next-service {
+    padding: 20px 14px;
+  }
+
+  .countdown {
+    gap: 4px;
+  }
+
+  .countdown-box strong {
+    font-size: 22px;
+  }
+
+  .quick-pill {
+    padding: 10px 12px;
+  }
+}
+
