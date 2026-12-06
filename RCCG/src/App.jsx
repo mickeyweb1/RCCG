@@ -7,7 +7,9 @@ import {
   Plus, UploadCloud, CircleDollarSign, CalendarCheck, LockKeyhole, Send, Download,
   User, Globe, Megaphone, Maximize2,
 } from 'lucide-react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  BrowserRouter, Link, NavLink, Route, Routes, useLocation, useParams
+} from 'react-router-dom'
 import './App.css'
 import './home-premium.css'
 import './programmes.css'
@@ -141,6 +143,14 @@ function getVisibleProgrammes(nowMs) {
   return upcomingProgrammes
     .filter((programme) => (programme.endDate || programme.startDate) >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
+}
+
+function getPastProgrammes(nowMs) {
+  const today = watDateString(nowMs)
+
+  return upcomingProgrammes
+    .filter((programme) => (programme.endDate || programme.startDate) < today)
+    .sort((a, b) => b.startDate.localeCompare(a.startDate))
 }
 
 
@@ -662,19 +672,28 @@ function ProgrammeCard({ programme, now }) {
           </div>
         )}
 
-        {programme.learnMoreUrl && (
-          <div className="pg-actions">
-            <a
-              href={programme.learnMoreUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pg-learn"
-            >
-              Learn more
-              <ArrowUpRight size={16} />
-            </a>
-          </div>
-        )}
+  <div className="pg-actions">
+  <Link
+    to={programme.id === 'coming-soon' ? '/events' : `/events/${programme.id}`}
+    className="pg-learn"
+  >
+    {programme.id === 'coming-soon'
+      ? 'View all programmes'
+      : 'View event details'}
+    <ArrowRight size={16} />
+  </Link>
+
+  {programme.learnMoreUrl && (
+    <a
+      href={programme.learnMoreUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="pg-learn"
+    >
+      Official details <ArrowUpRight size={16} />
+    </a>
+  )}
+</div>
       </div>
     </article>
   )
@@ -682,7 +701,7 @@ function ProgrammeCard({ programme, now }) {
 
 
 function UpcomingProgrammesSection() {
-  const now = Date.now()
+  const now = useNow(60_000)
   const visible = getVisibleProgrammes(now).slice(0, 2)
 
   const placeholder = {
@@ -880,8 +899,14 @@ function EmptyContent({ icon, title, text }) { return <div className="empty-cont
 function SermonsPage() { return <Layout><PageIntro eyebrow="MESSAGES THAT ENCOURAGE" title="Sermons & messages" text="Listen again, reflect on the Word and be encouraged throughout the week." /><section className="section"><div className="container"><div className="media-feature"><div className="media-feature-icon"><AudioLines size={40} /></div><div><Eyebrow>THE SERMON LIBRARY</Eyebrow><h2>Messages to strengthen your faith.</h2><p>Video and audio messages will be published here by the church media team.</p></div><span className="coming-badge">COMING SOON</span></div><EmptyContent icon={<Headphones size={27} />} title="The sermon library is being prepared" text="Approved recordings can be added here when the church media team is ready." /></div></section></Layout> }
 
 function EventsPage() {
-  const now = Date.now()
-  const programmes = getVisibleProgrammes(now)
+  const now = useNow(60_000)
+  const upcoming = getVisibleProgrammes(now)
+  const past = getPastProgrammes(now)
+
+  const [activeTab, setActiveTab] = useState('upcoming')
+
+  const selectedProgrammes =
+    activeTab === 'upcoming' ? upcoming : past
 
   return (
     <Layout>
@@ -903,9 +928,9 @@ function EventsPage() {
               <Eyebrow>GROW TOGETHER</Eyebrow>
               <h2>Make every gathering meaningful.</h2>
               <p>
-                Church is more than a Sunday gathering. Discover
-                special programmes, opportunities for fellowship
-                and moments to grow together in faith.
+                Church is more than a Sunday gathering.
+                Discover special programmes, opportunities
+                for fellowship and moments to grow together.
               </p>
             </div>
           </div>
@@ -913,24 +938,54 @@ function EventsPage() {
           <div className="events-heading">
             <div>
               <Eyebrow>STAY CONNECTED</Eyebrow>
-              <h2>Upcoming programmes</h2>
+              <h2>Programmes & events</h2>
               <p>
-                Keep an eye on this page for upcoming church
-                programmes and special announcements.
+                Browse upcoming gatherings or revisit
+                programmes that have already taken place.
               </p>
             </div>
 
             <span className="events-status">
-              {programmes.length
-                ? `${programmes.length} UPCOMING`
-                : 'DATES TO BE ANNOUNCED'}
+              {upcoming.length} UPCOMING
             </span>
           </div>
 
-          {programmes.length ? (
+          <div className="events-tabs">
+            <button
+              type="button"
+              className={
+                activeTab === 'upcoming'
+                  ? 'events-tab is-active'
+                  : 'events-tab'
+              }
+              aria-pressed={activeTab === 'upcoming'}
+              onClick={() => setActiveTab('upcoming')}
+            >
+              Upcoming <span>{upcoming.length}</span>
+            </button>
+
+            <button
+              type="button"
+              className={
+                activeTab === 'past'
+                  ? 'events-tab is-active'
+                  : 'events-tab'
+              }
+              aria-pressed={activeTab === 'past'}
+              onClick={() => setActiveTab('past')}
+            >
+              Past programmes <span>{past.length}</span>
+            </button>
+          </div>
+
+          {selectedProgrammes.length > 0 ? (
             <div className="pg-grid">
-              {programmes.map((programme) => (
-                <ProgrammeCard key={programme.id} programme={programme} now={now} />
+              {selectedProgrammes.map((programme) => (
+                <ProgrammeCard
+                  key={programme.id}
+                  programme={programme}
+                  now={now}
+                />
               ))}
             </div>
           ) : (
@@ -939,18 +994,24 @@ function EventsPage() {
                 <CalendarDays size={30} />
               </div>
 
-              <h3>No upcoming events published yet.</h3>
+              <h3>
+                {activeTab === 'upcoming'
+                  ? 'No upcoming events published yet.'
+                  : 'No past programmes in the archive yet.'}
+              </h3>
 
               <p>
-                New programmes, dates and announcements
-                will appear here once they have been confirmed
-                by the church.
+                {activeTab === 'upcoming'
+                  ? 'New programmes will appear here once confirmed by the church.'
+                  : 'Completed programmes will remain available here after their end dates.'}
               </p>
 
-              <Link to="/contact" className="text-link">
-                Contact the church
-                <ArrowUpRight size={16} />
-              </Link>
+              {activeTab === 'upcoming' && (
+                <Link to="/contact" className="text-link">
+                  Contact the church
+                  <ArrowUpRight size={16} />
+                </Link>
+              )}
             </div>
           )}
 
@@ -969,6 +1030,144 @@ function EventsPage() {
             </Link>
           </div>
 
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+function ProgrammeDetailsPage() {
+  const { eventId } = useParams()
+  const now = useNow(60_000)
+
+  const programme = upcomingProgrammes.find(
+    (item) => item.id === eventId
+  )
+
+  if (!programme) {
+    return (
+      <Layout>
+        <PageIntro
+          eyebrow="PROGRAMME NOT FOUND"
+          title="We couldn't find that programme."
+          text="The programme may have been removed or the link may be incorrect."
+        />
+
+        <section className="section">
+          <div className="container text-center">
+            <Link to="/events" className="btn btn-primary">
+              Back to programmes
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        </section>
+      </Layout>
+    )
+  }
+
+  const completed =
+    (programme.endDate || programme.startDate) < watDateString(now)
+
+  const status = getProgrammeStatus(programme, now)
+
+  const details = [
+    [CalendarDays, 'Date', programme.date || programme.dateLabel],
+    [Clock3, 'Time', programme.time],
+    [MapPin, 'Venue', programme.venue],
+    [User, 'Minister', programme.minister],
+    [Globe, 'Participation', programme.audience],
+    [Megaphone, 'Focus', programme.focus],
+  ].filter(([, value]) => value)
+
+  return (
+    <Layout>
+      <PageIntro
+        eyebrow="PROGRAMME DETAILS"
+        title={programme.title}
+        text={programme.description || 'Find the details for this church programme.'}
+      />
+
+      <section className="section">
+        <div className="container">
+
+          <Link to="/events" className="programme-detail-back">
+            <ChevronRight size={16} />
+            All programmes & events
+          </Link>
+
+          <div className="programme-detail-layout">
+
+            <article className="programme-detail-main">
+
+              {completed ? (
+                <span className="pg-badge">
+                  COMPLETED PROGRAMME
+                </span>
+              ) : status.label ? (
+                <span className={
+                  status.key === 'live'
+                    ? 'pg-badge pg-badge-live'
+                    : 'pg-badge'
+                }>
+                  {status.label}
+                </span>
+              ) : null}
+
+              {programme.theme && (
+                <div className="programme-detail-theme">
+                  <span>THEME</span>
+                  <h2>{programme.theme}</h2>
+                </div>
+              )}
+
+              {programme.themeVerse && (
+                <p className="programme-detail-scripture">
+                  Scripture: {programme.themeVerse}
+                </p>
+              )}
+
+              <h2>About this programme</h2>
+
+              <p>
+                {programme.description ||
+                  'More information will be announced by the church.'}
+              </p>
+
+              {programme.sourceUrl && (
+                <a
+                  href={programme.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary programme-detail-source"
+                >
+                  Visit official RCCG website
+                  <ArrowUpRight size={16} />
+                </a>
+              )}
+
+            </article>
+
+            <aside className="programme-detail-sidebar">
+              <h2>Event information</h2>
+
+              {details.map(([Icon, label, value]) => (
+                <div className="programme-detail-row" key={label}>
+                  <Icon size={18} />
+
+                  <div>
+                    <span>{label}</span>
+                    <p>{value}</p>
+                  </div>
+                </div>
+              ))}
+
+              <Link to="/events" className="programme-detail-all">
+                Browse all programmes
+                <ArrowRight size={16} />
+              </Link>
+            </aside>
+
+          </div>
         </div>
       </section>
     </Layout>
@@ -1076,6 +1275,10 @@ export default function App() {
     <Route path="/prayer" element={<PrayerPage />} />
     <Route path="/testimonials" element={<TestimonialsPage />} />
     <Route path="/contact" element={<ContactPage />} />
+    <Route
+  path="/events/:eventId"
+  element={<ProgrammeDetailsPage />}
+/>
     <Route path="/live" element={<LivePage />} />
     <Route path="/admin-preview" element={<AdminPreviewPage />} /><Route path="*" element={<NotFound />} />
   </Routes></BrowserRouter>
