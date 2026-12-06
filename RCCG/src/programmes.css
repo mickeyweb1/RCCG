@@ -269,3 +269,45 @@
   .pg-badge { top: 12px; left: 12px; padding: 7px 12px; font-size: 10.5px; }
   .pg-lightbox { padding: 14px; }
 }
+
+
+
+/* Flyer display improvements */
+.pg-flyer {
+  aspect-ratio: 4 / 5;
+  background: #fff;
+}
+
+.pg-flyer > img {
+  object-fit: contain;
+  background: #fff;
+}
+
+/* Keep flyer text fully readable */
+.pg-flyer::after {
+  display: none;
+}
+
+/* Consistent blue, white and subtle gold palette */
+.pg-theme strong {
+  color: var(--blue);
+}
+
+.pg-chip svg {
+  color: var(--blue);
+}
+
+/* Subtle gold instead of large gold-filled badges */
+.pg-badge {
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid rgba(200, 160, 74, .45);
+  box-shadow: none;
+}
+
+/* Red is reserved for an event actually in progress */
+.pg-badge-live {
+  color: #fff;
+  background: #d92d20;
+  border-color: #d92d20;
+}
