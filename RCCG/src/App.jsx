@@ -4,7 +4,7 @@ import {
   ChevronRight, Church, Clock3, Cross, HandHeart, Headphones,
   Image as ImageIcon, MapPin, Menu, MessageCircle, Pause, Play, PlayCircle, ShieldCheck,
   Users, X, Bell, FileText, Settings, Activity, Eye,
-  Plus, UploadCloud, CircleDollarSign, CalendarCheck, LockKeyhole, Send,
+  Plus, UploadCloud, CircleDollarSign, CalendarCheck, LockKeyhole, Send, Download,
 } from 'lucide-react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
@@ -27,6 +27,21 @@ const services = [
   { day: 'Tuesday', dayIndex: 2, hour: 18, minute: 0, durationMin: 120, title: 'Tuesday Service', time: '6:00 PM – 8:00 PM', description: 'A time to gather, worship and grow in the Word.' },
   { day: 'Thursday', dayIndex: 4, hour: 18, minute: 0, durationMin: 120, title: 'Thursday Service', time: '6:00 PM – 8:00 PM', description: 'Join us for fellowship and spiritual growth.' },
   { day: 'Sunday', dayIndex: 0, hour: 9, minute: 0, durationMin: 210, title: 'Sunday Worship Service', time: '9:00 AM – 12:30 PM', description: 'Come together for worship, teaching and fellowship.' },
+]
+
+// Add church-approved programmes here when they are announced.
+const upcomingProgrammes = [
+  // Example structure for future events:
+  // {
+  //   id: 1,
+  //   title: 'Programme title',
+  //   category: 'SPECIAL PROGRAMME',
+  //   date: 'Date of programme',
+  //   time: 'Time of programme',
+  //   venue: church.address,
+  //   description: 'Programme description.',
+  //   flyerUrl: '/flyers/programme-flyer.jpg',
+  // },
 ]
 
 // Hero background. The video loads the first source that works; the photo shows while it loads
@@ -419,6 +434,150 @@ function QuickActions() {
   )
 }
 
+
+function ProgrammeCard({ programme }) {
+  return (
+    <article className="programme-card">
+      <div className="programme-flyer-column">
+        <div className="programme-flyer">
+          {programme.flyerUrl ? (
+            <img
+              src={programme.flyerUrl}
+              alt={`${programme.title} official flyer`}
+              loading="lazy"
+            />
+          ) : (
+            <div className="programme-flyer-placeholder">
+              <span className="flyer-placeholder-brand">
+                REDEEM LION OF JUDAH
+              </span>
+
+              <div className="flyer-placeholder-icon">
+                <CalendarDays size={42} />
+              </div>
+
+              <h3>Programme flyer</h3>
+              <p>Official flyer will appear here.</p>
+            </div>
+          )}
+        </div>
+
+        {programme.flyerUrl ? (
+          <a
+            href={programme.flyerUrl}
+            download
+            className="programme-download"
+          >
+            <Download size={17} />
+            Download flyer
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="programme-download"
+            disabled
+          >
+            <Download size={17} />
+            Flyer not available yet
+          </button>
+        )}
+      </div>
+
+      <div className="programme-information">
+        <span className="programme-category">
+          {programme.category || 'UPCOMING PROGRAMME'}
+        </span>
+
+        <h3>{programme.title}</h3>
+
+        <p className="programme-description">
+          {programme.description}
+        </p>
+
+        <div className="programme-details">
+          <div>
+            <CalendarDays size={19} />
+            <span>
+              <small>DATE</small>
+              <strong>{programme.date}</strong>
+            </span>
+          </div>
+
+          <div>
+            <Clock3 size={19} />
+            <span>
+              <small>TIME</small>
+              <strong>{programme.time}</strong>
+            </span>
+          </div>
+
+          <div>
+            <MapPin size={19} />
+            <span>
+              <small>VENUE</small>
+              <strong>{programme.venue}</strong>
+            </span>
+          </div>
+        </div>
+
+        <p className="programme-note">
+          Check this page for updates and announcements.
+        </p>
+      </div>
+    </article>
+  )
+}
+
+function UpcomingProgrammesSection() {
+  const placeholder = {
+    title: 'Our next programme will be announced soon.',
+    date: 'To be announced',
+    time: 'To be announced',
+    venue: church.shortName,
+    description:
+      'Stay connected with us. Details of our next special programme and its official flyer will be published here.',
+  }
+
+  const programmes = upcomingProgrammes.length
+    ? upcomingProgrammes
+    : [placeholder]
+
+  return (
+    <section className="section home-programmes">
+      <div className="container">
+
+        <div className="home-programmes-heading">
+          <div>
+            <Eyebrow>WHAT'S HAPPENING</Eyebrow>
+            <h2>Upcoming programmes.</h2>
+            <p>
+              Be part of our special gatherings, services
+              and programmes. Find out what's coming up
+              at Redeem Lion of Judah.
+            </p>
+          </div>
+
+          <Link to="/events" className="text-link">
+            All programmes
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+
+        <div className="programme-list">
+          {programmes.map((programme) => (
+            <ProgrammeCard
+              key={programme.id || programme.title}
+              programme={programme}
+            />
+          ))}
+        </div>
+
+      </div>
+    </section>
+  )
+}
+
+
 function HomePage() {
   const [nextTitle] = useState(() => getNextService(Date.now()).service.title)
 
@@ -472,6 +631,8 @@ function HomePage() {
     </div></section>
 
     <section className="section section-dark"><div className="container"><SectionTitle eyebrow="JOIN US THIS WEEK" title="Gather with us" text="There is something special about worshipping and growing together. Find a service time that works for you." centered /><div className="service-grid">{services.map((service) => <ServiceCard key={service.day} service={service} isNext={service.title === nextTitle} />)}</div><div className="center-action"><Link to="/services" className="btn btn-outline">View service information <ArrowRight size={17} /></Link></div></div></section>
+
+    <UpcomingProgrammesSection />
 
     <section className="section"><div className="container"><SectionTitle eyebrow="EXPLORE OUR CHURCH" title="Stay connected" text="Find messages, church programmes and ways to take part in the life of our church." centered /><div className="feature-grid">
       <FeatureCard icon={<PlayCircle />} title="Sermons & messages" text="Watch or listen to messages and revisit teachings from our services." to="/sermons" link="Explore sermons" />
