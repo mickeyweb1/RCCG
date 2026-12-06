@@ -525,115 +525,49 @@ function ProgrammeCard({ programme, now }) {
 
   return (
     <article className="pg-card">
-      <div className="pg-flyer">
-        {hasFlyer ? (
-          <>
-            <img
-              src={programme.flyerUrl}
-              alt={`${programme.title} official flyer`}
-              loading="lazy"
-              onError={() => setImageFailed(true)}
-            />
+   
+    <div className="programme-flyer-column">
+  <a
+    href={programme.sourceUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="programme-flyer-link"
+    aria-label={`View official ${programme.title} flyer`}
+  >
+    <div className="programme-flyer-placeholder">
+      <span className="flyer-brand">
+        THE REDEEMED CHRISTIAN CHURCH OF GOD
+      </span>
 
-            <button
-              type="button"
-              className="pg-view"
-              onClick={() => setLightbox(true)}
-            >
-              <Maximize2 size={15} />
-              View full size
-            </button>
-          </>
-        ) : (
-          <div className="pg-flyer-placeholder">
-            <span className="pg-flyer-brand">REDEEM LION OF JUDAH</span>
-            <div className="pg-flyer-icon"><CalendarDays size={40} /></div>
-            <strong>Official flyer coming soon</strong>
-          </div>
-        )}
-
-        {status.label && (
-          <span className={`pg-badge pg-badge-${status.key}`}>
-            {status.key === 'live' && <span className="live-indicator" />}
-            {status.label}
-          </span>
-        )}
+      <div className="flyer-decoration">
+        <span>2026</span>
+        <h3>THE LORD<br />OF HOSTS</h3>
+        <div className="flyer-gold-line" />
+        <p>HOLY GHOST CONGRESS</p>
       </div>
 
-      <div className="pg-body">
-        <span className="pg-date">{programme.dateLabel}</span>
-
-        <h3 className="pg-title">{programme.title}</h3>
-
-        {programme.theme && (
-          <p className="pg-theme">
-            Theme: <strong>{programme.theme}</strong>
-            {programme.themeVerse && <span> · {programme.themeVerse}</span>}
-          </p>
-        )}
-
-        {programme.description && (
-          <p className="pg-description">{programme.description}</p>
-        )}
-
-        {chips.length > 0 && (
-          <div className="pg-chips">
-            {chips.map(([Icon, text]) => (
-              <div className="pg-chip" key={text}>
-                <Icon size={18} />
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {(hasFlyer || programme.learnMoreUrl) && (
-          <div className="pg-actions">
-            {hasFlyer && (
-              <a className="pg-download" href={programme.flyerUrl} download>
-                <Download size={18} />
-                Download flyer
-              </a>
-            )}
-
-            {programme.learnMoreUrl && (
-              <a
-                className="pg-learn"
-                href={programme.learnMoreUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Learn more <ArrowRight size={16} />
-              </a>
-            )}
-          </div>
-        )}
+      <div className="flyer-date">
+        <strong>7–12</strong>
+        <span>DECEMBER 2026</span>
       </div>
 
-      {lightbox && (
-        <div
-          className="pg-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${programme.title} flyer`}
-          onClick={() => setLightbox(false)}
-        >
-          <button
-            type="button"
-            className="pg-lightbox-close"
-            aria-label="Close flyer"
-            onClick={() => setLightbox(false)}
-          >
-            <X size={22} />
-          </button>
+      <span className="flyer-footer">
+        REDEMPTION CITY
+      </span>
+    </div>
+  </a>
 
-          <img
-            src={programme.flyerUrl}
-            alt={`${programme.title} official flyer`}
-            onClick={(event) => event.stopPropagation()}
-          />
-        </div>
-      )}
+  <a
+    href={programme.sourceUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="programme-download"
+  >
+    <Download size={17} />
+    View official flyer
+    <ExternalLink size={15} />
+  </a>
+</div>
     </article>
   )
 }
