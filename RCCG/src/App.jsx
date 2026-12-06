@@ -138,20 +138,39 @@ function getVisibleProgrammes(nowMs) {
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
 }
 
+
 function getProgrammeStatus(programme, nowMs) {
-  if (!programme.startDate) return { key: 'none', label: '' }
+  if (!programme.startDate) {
+    return { key: 'none', label: '' }
+  }
 
   const today = watDateString(nowMs)
   const end = programme.endDate || programme.startDate
 
-  if (programme.startDate <= today && end >= today) return { key: 'live', label: 'HAPPENING NOW' }
+  // First day of the programme
+  if (programme.startDate === today) {
+    return { key: 'today', label: 'TODAY' }
+  }
 
-  const untilStart = isoDayNumber(programme.startDate) - isoDayNumber(today)
-  if (untilStart === 1) return { key: 'soon', label: 'STARTS TOMORROW' }
-  if (untilStart > 1 && untilStart <= 21) return { key: 'soon', label: `IN ${untilStart} DAYS` }
+  // Programme started earlier and is still running
+  if (programme.startDate < today && end >= today) {
+    return { key: 'live', label: 'HAPPENING NOW' }
+  }
+
+  const untilStart =
+    isoDayNumber(programme.startDate) - isoDayNumber(today)
+
+  if (untilStart === 1) {
+    return { key: 'soon', label: 'STARTS TOMORROW' }
+  }
+
+  if (untilStart > 1 && untilStart <= 21) {
+    return { key: 'soon', label: `IN ${untilStart} DAYS` }
+  }
 
   return { key: 'later', label: '' }
 }
+
 
 // Scrolls to the top on every page change, and to #sections (e.g. /about#history).
 function ScrollManager() {
@@ -489,31 +508,9 @@ function QuickActions() {
   )
 }
 
-/* ---------- Upcoming programmes ---------- */
+
 function ProgrammeCard({ programme, now }) {
-  const [lightbox, setLightbox] = useState(false)
-  const [imageFailed, setImageFailed] = useState(false)
-
   const status = getProgrammeStatus(programme, now)
-  const hasFlyer = Boolean(programme.flyerUrl) && !imageFailed
-
-  // Lightbox: close with Escape, lock page scrolling while it is open.
-  useEffect(() => {
-    if (!lightbox) return undefined
-
-    const onKey = (event) => {
-      if (event.key === 'Escape') setLightbox(false)
-    }
-    const previousOverflow = document.body.style.overflow
-
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previousOverflow
-    }
-  }, [lightbox])
 
   const chips = [
     programme.time && [Clock3, programme.time],
@@ -523,54 +520,127 @@ function ProgrammeCard({ programme, now }) {
     programme.focus && [Megaphone, programme.focus],
   ].filter(Boolean)
 
+  const flyerUrl = programme.flyerUrl || null
+  const sourceUrl = programme.sourceUrl || null
+
   return (
     <article className="pg-card">
-   
-    <div className="programme-flyer-column">
-  <a
-    href={programme.sourceUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="programme-flyer-link"
-    aria-label={`View official ${programme.title} flyer`}
-  >
-    <div className="programme-flyer-placeholder">
-      <span className="flyer-brand">
-        THE REDEEMED CHRISTIAN CHURCH OF GOD
-      </span>
+      <div className="programme-flyer-column">
+        {flyerUrl ? (
+          <div className="pg-flyer">
+            <img
+              src={flyerUrl}
+              alt={`${programme.title} flyer`}
+              loading="lazy"
+              onError={(event) => {
+                event.currentTarget.style.display = 'none'
+              }}
+            />
+          </div>
+        ) : (
+          <div className="programme-flyer-placeholder">
+            <span className="flyer-brand">
+              THE REDEEMED CHRISTIAN CHURCH OF GOD
+            </span>
 
-      <div className="flyer-decoration">
-        <span>2026</span>
-        <h3>THE LORD<br />OF HOSTS</h3>
-        <div className="flyer-gold-line" />
-        <p>HOLY GHOST CONGRESS</p>
+            <div className="flyer-decoration">
+              <span>2026</span>
+              <h3>
+                {programme.theme || programme.title}
+              </h3>
+              <div className="flyer-gold-line" />
+              <p>{programme.category || 'CHURCH PROGRAMME'}</p>
+            </div>
+
+            <div className="flyer-date">
+              <strong>
+                {programme.startDate
+                  ? new Date(`${programme.startDate}T00:00:00`).getDate()
+                  : ''}
+              </strong>
+              <span>{programme.date || programme.dateLabel || 'DATE TO BE ANNOUNCED'}</span>
+            </div>
+
+            <span className="flyer-footer">
+              {programme.venue || church.shortName}
+            </span>
+          </div>
+        )}
+
+        {sourceUrl && (
+          <a
+            href={sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="programme-download"
+          >
+            <Download size={17} />
+            View official programme
+            <ArrowUpRight size={15} />
+          </a>
+        )}
       </div>
 
-      <div className="flyer-date">
-        <strong>7–12</strong>
-        <span>DECEMBER 2026</span>
+      <div className="pg-body">
+        {status.label && (
+          <span className={`pg-badge ${status.key === 'live' ? 'pg-badge-live' : ''}`}>
+            {status.label}
+          </span>
+        )}
+
+        <span className="pg-date">
+          {programme.date || programme.dateLabel || 'Date to be announced'}
+        </span>
+
+        <h3 className="pg-title">{programme.title}</h3>
+
+        {programme.theme && (
+          <p className="pg-theme">
+            Theme: <strong>{programme.theme}</strong>
+          </p>
+        )}
+
+        {programme.themeVerse && (
+          <p className="pg-description">
+            Scripture: {programme.themeVerse}
+          </p>
+        )}
+
+        {programme.description && (
+          <p className="pg-description">
+            {programme.description}
+          </p>
+        )}
+
+        {chips.length > 0 && (
+          <div className="pg-chips">
+            {chips.map(([Icon, value], index) => (
+              <div className="pg-chip" key={index}>
+                <Icon size={17} />
+                <span>{value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {programme.learnMoreUrl && (
+          <div className="pg-actions">
+            <a
+              href={programme.learnMoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pg-learn"
+            >
+              Learn more
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
+        )}
       </div>
-
-      <span className="flyer-footer">
-        REDEMPTION CITY
-      </span>
-    </div>
-  </a>
-
-  <a
-    href={programme.sourceUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="programme-download"
-  >
-    <Download size={17} />
-    View official flyer
-    <ExternalLink size={15} />
-  </a>
-</div>
     </article>
   )
 }
+
 
 function UpcomingProgrammesSection() {
   const now = Date.now()
