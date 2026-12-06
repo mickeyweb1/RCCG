@@ -57,18 +57,23 @@ const upcomingProgrammes = [
   sourceUrl: 'https://www.rccg.org/',
   flyerUrl: null,
 },
-  {
-    id: 'lets-go-a-fishing-2026',
-    title: "Let's Go A Fishing",
-    dateLabel: '22nd – 27th December 2026',
-    startDate: '2026-12-22',
-    endDate: '2026-12-27',
-    theme: 'Great Joy',
-    themeVerse: 'Acts 8:8, Luke 2:10–11',
-    audience: 'All parishes, areas, zones, provinces, regions & continents',
-    focus: 'Evangelism outreach',
-    flyerUrl: '/flyers/lets-go-a-fishing-2026.jpg',
-  },
+  
+{
+  id: 'lets-go-a-fishing-2026',
+  title: "Let's Go A Fishing",
+  dateLabel: '22nd – 27th December 2026',
+  date: '22–27 December 2026',
+  startDate: '2026-12-22',
+  endDate: '2026-12-27',
+  theme: 'Great Joy',
+  themeVerse: 'Acts 8:8, Luke 2:10–11',
+  audience: 'All parishes, areas, zones, provinces, regions & continents',
+  focus: 'Evangelism outreach',
+  description: 'A special RCCG evangelism outreach.',
+  sourceUrl: 'https://www.rccg.org/',
+  flyerUrl: null,
+},
+
 ]
 
 // Hero background. The video loads the first source that works; the photo shows while it loads
