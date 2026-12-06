@@ -42,18 +42,21 @@ const services = [
 // Programmes disappear by themselves the day after their endDate.
 // ---------------------------------------------------------------------------
 const upcomingProgrammes = [
-  {
-    id: 'holy-ghost-congress-2026',
-    title: 'Holy Ghost Congress 2026',
-    dateLabel: '7th – 12th December 2026',
-    startDate: '2026-12-07',
-    endDate: '2026-12-12',
-    theme: 'The Lord of Hosts',
-    venue: 'Redemption City, KM 46 Lagos–Ibadan Expressway',
-    minister: 'Pastor E.A. Adeboye ministering',
-    flyerUrl: '/flyers/holy-ghost-congress-2026.jpg',
-    // learnMoreUrl: 'https://...',
-  },
+ {
+  id: 'holy-ghost-congress-2026',
+  title: 'Holy Ghost Congress 2026',
+  theme: 'The Lord of Hosts',
+  category: 'MAJOR RCCG EVENT',
+  startDate: '2026-12-07',
+  endDate: '2026-12-12',
+  date: '7–12 December 2026',
+  time: 'Multiple daily sessions',
+  venue: 'Redemption City, KM 46 Lagos–Ibadan Expressway',
+  description:
+    'Join the Redeemed Christian Church of God for the 2026 Holy Ghost Congress.',
+  sourceUrl: 'https://www.rccg.org/',
+  flyerUrl: null,
+},
   {
     id: 'lets-go-a-fishing-2026',
     title: "Let's Go A Fishing",
