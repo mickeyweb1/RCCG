@@ -9,6 +9,7 @@ import {
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import './home-premium.css'
+import churchLogo from './assets/logo.jpg'
 
 // Replace these details only after the church confirms the final public information.
 const church = {
@@ -149,8 +150,12 @@ function Brand({ light = false }) {
       className={`brand ${light ? 'brand-light' : ''}`}
       aria-label="Redeem Lion of Judah home"
     >
-      <span className="brand-mark" aria-hidden="true">
-        <span className="brand-monogram">RLJ</span>
+      <span className="brand-mark">
+        <img
+          src={churchLogo}
+          alt=""
+          className="brand-logo"
+        />
       </span>
 
       <span className="brand-copy">
@@ -188,6 +193,29 @@ function Header() {
       <header className="site-header">
         <div className="container nav-wrap">
           <Brand />
+
+          <div className="mobile-header-actions">
+  <NavLink
+    to="/giving"
+    onClick={closeMenu}
+    className={({ isActive }) =>
+      `mobile-header-action mobile-give ${isActive ? 'active' : ''}`
+    }
+  >
+    Give
+  </NavLink>
+
+  <NavLink
+    to="/live"
+    onClick={closeMenu}
+    className={({ isActive }) =>
+      `mobile-header-action mobile-live ${isActive ? 'active' : ''}`
+    }
+  >
+    <span className="live-indicator" />
+    Live
+  </NavLink>
+</div>
 
           <button
             className="mobile-menu"
