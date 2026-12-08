@@ -896,6 +896,23 @@ function ServicesPage() {
 }
 
 function EmptyContent({ icon, title, text }) { return <div className="empty-content"><div className="empty-icon">{icon}</div><h3>{title}</h3><p>{text}</p></div> }
+
+// Add only recordings approved by the church media team.
+const sermons = [
+  {
+    id: 'sermon-001',
+    title: 'Sermon title',
+    preacher: 'Pastor Olumuyiwa Oyenaiya',
+    date: '2026-12-06',
+    category: 'Sunday Service',
+    scripture: 'John 3:16',
+    description: 'A short description of the message.',
+    type: 'audio', // or 'video'
+    mediaUrl: '/sermons/sermon-001.mp3',
+    thumbnail: '/sermons/sermon-001.jpg',
+  },
+]
+
 function SermonsPage() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
