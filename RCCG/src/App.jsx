@@ -1390,10 +1390,174 @@ function ProgrammeDetailsPage() {
 function GalleryPage() { return <Layout><PageIntro eyebrow="MOMENTS & MEMORIES" title="Church gallery" text="A place to share moments from worship, fellowship and church programmes." /><section className="section"><div className="container"><div className="gallery-placeholder-grid"><div className="gallery-placeholder gallery-one"><Cross size={34} /><span>WORSHIP & PRAISE</span></div><div className="gallery-placeholder gallery-two"><Users size={34} /><span>FELLOWSHIP</span></div><div className="gallery-placeholder gallery-three"><Church size={34} /><span>CHURCH PROGRAMMES</span></div></div><EmptyContent icon={<ImageIcon size={27} />} title="Church photos will be added here" text="These sample panels show where approved church photographs and videos will appear." /></div></section></Layout> }
 function GivingPage() { return <Layout><PageIntro eyebrow="GIVE WITH A WILLING HEART" title="Giving & support" text="An opportunity to support the work of the church through giving." /><section className="section"><div className="container"><div className="giving-intro"><div className="giving-symbol"><HandHeart size={40} /></div><div><Eyebrow>ONLINE GIVING</Eyebrow><h2>Thank you for supporting the work of the church.</h2><p>This section is designed to provide secure giving options for members and friends of the church.</p></div></div><div className="giving-grid">{['Tithes', 'Offerings', 'Donations', 'Special projects'].map((item) => <article className="giving-card" key={item}><div className="giving-card-icon"><CircleDollarSign /></div><h3>{item}</h3><p>A giving category for {item.toLowerCase()}.</p><span className="muted-label">AFTER CHURCH APPROVAL</span></article>)}</div><div className="notice-box"><LockKeyhole /><div><b>Giving is not active in this preview.</b><p>A church-approved payment account and provider must be configured before real donations can be accepted. This page does not collect payment information.</p></div></div></div></section></Layout> }
 
+
 function PrayerPage() {
+  const [activeTab, setActiveTab] = useState('prayer')
   const [submitted, setSubmitted] = useState(false)
-  return <Layout><PageIntro eyebrow="WE ARE HERE TO PRAY WITH YOU" title="Share a prayer request" text="Use this form to show where a prayer request could be submitted to the church prayer team." /><section className="section"><div className="container form-layout"><div className="form-side"><div className="form-side-icon"><HandHeart size={30} /></div><h2>You don't have to pray alone.</h2><p>We believe in praying for one another. Share only what you feel comfortable sharing.</p><div className="privacy-note"><ShieldCheck />Prayer requests should be handled confidentially by authorised church staff.</div></div><form className="site-form" onSubmit={(e) => { e.preventDefault(); setSubmitted(true) }}><span className="demo-label">DEMO FORM · NOT CONNECTED</span><label>Your name <small>(optional)</small><input placeholder="Your name" /></label><label>Prayer request<textarea required rows="5" placeholder="Write your prayer request here..." /></label><button className="btn btn-primary" type="submit">Submit request <Send size={16} /></button>{submitted && <p className="form-feedback">This is a visual demo. Your request has not been sent or stored.</p>}</form></div></section></Layout>
+
+  const isPrayer = activeTab === 'prayer'
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    setSubmitted(false)
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    setSubmitted(true)
+  }
+
+  return (
+    <Layout>
+      <PageIntro
+        eyebrow="PRAYER & TESTIMONY"
+        title="Prayer Request & Testimony"
+        text="Share your prayer needs or tell us what God has done in your life."
+      />
+
+      <section className="section">
+        <div className="container form-layout prayer-page-layout">
+
+          <div className="form-side">
+            <div className="form-side-icon">
+              <HandHeart size={30} />
+            </div>
+
+            <Eyebrow>WE ARE HERE FOR YOU</Eyebrow>
+
+            <h2>
+              {isPrayer
+                ? 'You do not have to pray alone.'
+                : 'Your testimony can encourage someone.'}
+            </h2>
+
+            <p>
+              {isPrayer
+                ? 'Whatever you are going through, you can share your prayer request with us. Our prayer team would be glad to stand with you in prayer.'
+                : 'Has God done something wonderful in your life? Share your testimony and encourage others through your story.'}
+            </p>
+
+            <div className="privacy-note">
+              <ShieldCheck />
+              <span>
+                Your submission should be handled respectfully and
+                confidentially by authorised church staff.
+              </span>
+            </div>
+          </div>
+
+          <div className="prayer-form-wrapper">
+
+            <div className="prayer-tabs" role="tablist" aria-label="Choose submission type">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isPrayer}
+                className={`prayer-tab ${isPrayer ? 'active' : ''}`}
+                onClick={() => handleTabChange('prayer')}
+              >
+                <HandHeart size={18} />
+                Prayer Request
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isPrayer}
+                className={`prayer-tab ${!isPrayer ? 'active' : ''}`}
+                onClick={() => handleTabChange('testimony')}
+              >
+                <MessageCircle size={18} />
+                Testimony
+              </button>
+            </div>
+
+            <form className="site-form prayer-form" onSubmit={handleSubmit}>
+              <span className="demo-label">
+                {isPrayer ? 'PRAYER REQUEST FORM' : 'TESTIMONY FORM'}
+              </span>
+
+              <div className="prayer-form-heading">
+                <h3>
+                  {isPrayer ? 'Share your prayer request' : 'Share your testimony'}
+                </h3>
+                <p>
+                  Please fill in your details below.
+                </p>
+              </div>
+
+              <div className="prayer-name-fields">
+                <label>
+                  First Name
+                  <input
+                    type="text"
+                    name="firstName"
+                    placeholder="Enter your first name"
+                    autoComplete="given-name"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Last Name
+                  <input
+                    type="text"
+                    name="lastName"
+                    placeholder="Enter your last name"
+                    autoComplete="family-name"
+                    required
+                  />
+                </label>
+              </div>
+
+              <label>
+                Email Address
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Enter your email address"
+                  autoComplete="email"
+                  required
+                />
+              </label>
+
+              <label>
+                {isPrayer ? 'Your Prayer Request' : 'Your Testimony'}
+
+                <textarea
+                  key={activeTab}
+                  name={isPrayer ? 'prayerRequest' : 'testimony'}
+                  rows="6"
+                  placeholder={
+                    isPrayer
+                      ? 'Write your prayer request here...'
+                      : 'Share what God has done in your life...'
+                  }
+                  required
+                />
+              </label>
+
+              <button className="btn btn-primary" type="submit">
+                {isPrayer ? 'Submit Prayer Request' : 'Submit Testimony'}
+                <Send size={16} />
+              </button>
+
+              {submitted && (
+                <p className="form-feedback" role="status">
+                  This is a website preview. Your submission has not been
+                  sent or stored. The church will need to connect a
+                  submission system before this form can receive entries.
+                </p>
+              )}
+            </form>
+          </div>
+
+        </div>
+      </section>
+    </Layout>
+  )
 }
+
 
 function LivePage() {
   return (
