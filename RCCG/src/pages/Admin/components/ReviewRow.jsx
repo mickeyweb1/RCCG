@@ -1,0 +1,1 @@
+export default function ReviewRow({ title, type }) { return <div className="review-row"><span><b>{title}</b><small>{type} · Needs approval</small></span><span className="review-status">Review</span></div> }

@@ -1,0 +1,1 @@
+export default function RoleTable({ roles }) { return <div className="role-table"><div className="role-row role-head"><span>ROLE</span><span>PERMISSIONS</span><span>ACCESS</span></div>{roles.map(([role, permissions, access]) => <div className="role-row" key={role}><b>{role}</b><span>{permissions}</span><span className="role-badge">{access}</span></div>)}</div> }

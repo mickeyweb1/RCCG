@@ -1,0 +1,21 @@
+:root {
+  --navy: #0b2447;
+  --navy-2: #12366a;
+  --blue: #1f5fae;
+  --blue-dark: #174b8d;
+  --blue-soft: #eaf2fc;
+  --gold: #c8a04a;
+  --gold-deep: #a07a26;
+  --gold-soft: #f8f1e0;
+  --ink: #17263d;
+  --muted: #5d6d83;
+  --line: #e3e9f1;
+  --paper: #f6f8fc;
+  --ivory: #fcfaf5;
+  --white: #fff;
+  --serif: 'Playfair Display', Georgia, serif;
+  --radius: 18px;
+  --shadow-sm: 0 2px 12px rgba(11, 36, 71, .05);
+  --shadow-md: 0 16px 40px rgba(11, 36, 71, .09);
+  --shadow-lg: 0 30px 70px rgba(11, 36, 71, .2);
+}

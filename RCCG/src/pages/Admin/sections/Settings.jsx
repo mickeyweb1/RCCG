@@ -1,0 +1,2 @@
+import { Settings as SettingsIcon } from 'lucide-react'
+export default function Settings() { return <div className="admin-panel admin-section-preview"><div className="empty-icon"><SettingsIcon size={27} /></div><h3>Website settings</h3><p>Visual preview for parish profile, service times, livestream settings and public contact details.</p><div className="role-table"><div className="role-row"><b>Parish profile</b><span>Redeem Lion of Judah Parish</span><span className="role-badge">Preview</span></div></div></div> }

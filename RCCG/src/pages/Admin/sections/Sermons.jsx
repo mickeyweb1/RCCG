@@ -1,0 +1,2 @@
+import { AudioLines } from 'lucide-react'
+export default function Sermons() { return <div className="admin-panel admin-section-preview"><div className="empty-icon"><AudioLines size={27} /></div><h3>Sermon library preview</h3><p>Approved audio and video recordings can be reviewed, published and organised by service category.</p><div className="role-table"><div className="role-row"><b>Sermon title</b><span>Sunday Service</span><span className="role-badge">Draft</span></div></div></div> }

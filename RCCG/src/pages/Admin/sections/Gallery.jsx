@@ -1,0 +1,2 @@
+import { Image as ImageIcon } from 'lucide-react'
+export default function Gallery() { return <div className="admin-panel admin-section-preview"><div className="empty-icon"><ImageIcon size={27} /></div><h3>Gallery preview</h3><p>Church photographs and approved captions can be organised by worship, fellowship and programmes.</p><div className="role-table"><div className="role-row"><b>Worship photos</b><span>0 published items</span><span className="role-badge">Gallery</span></div></div></div> }

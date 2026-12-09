@@ -1,0 +1,2 @@
+import { CircleDollarSign } from 'lucide-react'
+export default function GivingRecords() { return <div className="admin-panel admin-section-preview"><div className="empty-icon"><CircleDollarSign size={27} /></div><h3>Giving records preview</h3><p>Real giving records and finance reports require secure payment and church approval systems.</p><div className="role-table"><div className="role-row"><b>Giving totals</b><span>No live records connected</span><span className="role-badge">Preview</span></div></div></div> }
