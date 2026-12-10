@@ -1,53 +1,40 @@
+
 import { Link } from 'react-router-dom'
-import { ArrowRight, MessageCircle, Quote } from 'lucide-react'
+import { ArrowRight, MessageCircle, ShieldCheck } from 'lucide-react'
 import Layout from '../../components/layout/Layout.jsx'
 import Eyebrow from '../../components/common/Eyebrow.jsx'
 import PageIntro from '../../components/common/PageIntro.jsx'
 import EmptyContent from '../../components/common/EmptyContent.jsx'
-import { testimonies } from '../../data/church.js'
 import './TestimonialsPage.css'
 
 export default function TestimonialsPage() {
   return (
     <Layout>
       <PageIntro
-        eyebrow="STORIES OF FAITH"
-        title="Testimonials"
-        text="A space for members to share encouraging stories and testimonies."
+        eyebrow="SHARED WITH THE CHURCH"
+        title="Testimonies"
+        text="We welcome you to share what God has done in your life with the church."
       />
 
       <section className="section">
         <div className="container">
-          {testimonies.length > 0 ? (
-            <div className="testimony-grid">
-              {testimonies.map((item) => (
-                <article className="testimony-card" key={item.id}>
-                  <Quote size={28} />
-
-                  {item.title && <h3>{item.title}</h3>}
-
-                  <p>{item.message}</p>
-
-                  <footer>
-                    <strong>{item.name}</strong>
-                    {item.date && <span>{item.date}</span>}
-                  </footer>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <EmptyContent
-              icon={<MessageCircle size={27} />}
-              title="Member stories will appear here"
-              text="Submitted testimonials should be reviewed and approved by authorised church staff before publication."
-            />
-          )}
+          <EmptyContent
+            icon={<MessageCircle size={27} />}
+            title="Testimonies are received privately"
+            text="Every testimony submitted through our website is intended for the church team. Submissions are not displayed publicly."
+          />
 
           <div className="testimony-cta">
             <div>
-              <Eyebrow>SHARE WHAT GOD HAS DONE</Eyebrow>
-              <h3>Has God been good to you?</h3>
-              <p>Your story could encourage someone who needs hope today.</p>
+              <Eyebrow>SHARE YOUR STORY</Eyebrow>
+              <h3>Has God done something wonderful in your life?</h3>
+              <p>
+                You can share your testimony privately with the church.
+              </p>
+              <p className="privacy-note">
+                <ShieldCheck size={18} />
+                Your testimony will not automatically be published.
+              </p>
             </div>
 
             <Link to="/prayer" className="btn btn-primary">
