@@ -18,6 +18,7 @@ import ContactPage from './pages/Contact/ContactPage.jsx'
 import LivePage from './pages/Live/LivePage.jsx'
 import AdminPreviewPage from './pages/Admin/AdminPreviewPage.jsx'
 import NotFound from './components/common/NotFound.jsx'
+import AdminLoginPage from './pages/Admin/AdminLoginPage.jsx'
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -46,6 +47,7 @@ export default function App() {
     <Route path="/events/:eventId" element={<ProgrammeDetailsPage />} />
     <Route path="/gallery" element={<GalleryPage />} />
     <Route path="/giving" element={<GivingPage />} />
+    <Route path="/admin-login" element={<AdminLoginPage />} />
     <Route path="/prayer" element={<PrayerPage />} />
     <Route path="/testimonials" element={<TestimonialsPage />} />
     <Route path="/contact" element={<ContactPage />} />
