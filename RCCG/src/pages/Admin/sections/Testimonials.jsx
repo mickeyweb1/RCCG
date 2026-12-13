@@ -1,2 +1,27 @@
-import { MessageCircle } from 'lucide-react'
-export default function Testimonials() { return <div className="admin-panel admin-section-preview"><div className="empty-icon"><MessageCircle size={27} /></div><h3>Testimonials review</h3><p>Only reviewed and approved member stories may appear on the public website.</p><div className="role-table"><div className="role-row"><b>Example testimony</b><span>Awaiting church approval</span><span className="role-badge">Review</span></div></div></div> }
+
+import { MessageCircle, ShieldCheck } from 'lucide-react'
+
+export default function Testimonials() {
+  return (
+    <div className="admin-panel admin-section-preview">
+      <div className="empty-icon">
+        <MessageCircle size={27} />
+      </div>
+
+      <h3>Private testimony submissions</h3>
+
+      <p>
+        This is where authorised church staff will review
+        testimonies submitted through the website.
+      </p>
+
+      <div className="privacy-note">
+        <ShieldCheck size={18} />
+        <span>
+          Testimonies remain private and are not automatically
+          published. No real submissions are connected in this preview.
+        </span>
+      </div>
+    </div>
+  )
+}
