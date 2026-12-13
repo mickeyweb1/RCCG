@@ -11,16 +11,16 @@ export default function PrayerRequests() {
       <h3>Private prayer requests</h3>
 
       <p>
-        Prayer requests submitted through the website are intended
-        only for authorised church administrators.
+        This is where authorised church staff will review prayer
+        requests submitted through the website.
       </p>
 
       <div className="privacy-note">
         <ShieldCheck size={18} />
         <span>
-          No real submissions are available in this frontend preview.
-          A secure submission system and restricted access will be
-          required before this section can receive requests.
+          Prayer requests must remain private and accessible only
+          to authorised church personnel. No real submissions are
+          connected in this preview.
         </span>
       </div>
     </div>
