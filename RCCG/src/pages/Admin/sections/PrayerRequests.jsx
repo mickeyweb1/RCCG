@@ -1,2 +1,16 @@
 import { HandHeart } from 'lucide-react'
-export default function PrayerRequests() { return <div className="admin-panel admin-section-preview"><div className="empty-icon"><HandHeart size={27} /></div><h3>Private prayer requests</h3><p>Visual preview only. Prayer requests remain private and must never be published as public testimonials.</p><div className="role-table"><div className="role-row"><b>Sample request</b><span>Private preview record</span><span className="role-badge">Pending</span></div></div></div> }
+
+export default function PrayerRequests() {
+  return (
+    <div className="admin-panel admin-section-preview">
+      <div className="empty-icon"><HandHeart size={27} /></div>
+      <h3>Private prayer requests</h3>
+      <p>
+        This section is intended for private prayer submissions. No real
+        submissions are available in this frontend preview. In a future secure
+        backend, requests must only be accessible to authorised church
+        administrators.
+      </p>
+    </div>
+  )
+}

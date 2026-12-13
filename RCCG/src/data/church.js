@@ -32,6 +32,3 @@ export const givingAccounts = [
   // { id: 'tithe', purpose: 'Tithes & offerings', bank: 'Bank name', accountName: 'Account name', accountNumber: '0000000000' },
 ]
 
-export const testimonies = [
-  // { id: 't1', name: 'First name', title: 'Short headline', message: 'The approved testimony text.', date: '1 December 2026' },
-]

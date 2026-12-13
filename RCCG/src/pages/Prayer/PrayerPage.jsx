@@ -86,6 +86,17 @@ export default function PrayerPage() {
               </button>
             </div>
 
+            <div className="notice-box" role="note">
+              <ShieldCheck />
+              <div>
+                <b>Frontend preview only</b>
+                <p>
+                  Submissions are private and are not sent or stored by this
+                  website.
+                </p>
+              </div>
+            </div>
+
             <form className="site-form prayer-form" onSubmit={handleSubmit}>
               <span className="demo-label">
                 {isPrayer ? 'PRAYER REQUEST FORM' : 'TESTIMONY FORM'}
