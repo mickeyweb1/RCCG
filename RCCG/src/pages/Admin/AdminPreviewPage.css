@@ -635,3 +635,72 @@
     animation: none !important;
   }
 }
+
+
+/* Prayer requests and testimonials tabs */
+
+.admin-submission-page {
+  width: 100%;
+}
+
+.admin-submission-tabs {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 18px;
+  border: 1px solid #e3eaf3;
+  border-radius: 12px;
+  background: #edf2f8;
+}
+
+.admin-submission-tab {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 17px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #667991;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+.admin-submission-tab:hover {
+  color: #1f5fae;
+}
+
+.admin-submission-tab.active {
+  color: #1f5fae;
+  background: #fff;
+  border-color: #e1e9f3;
+  box-shadow: 0 2px 7px rgba(20, 48, 80, .06);
+}
+
+.admin-submission-tab:focus-visible {
+  outline: 3px solid rgba(31, 95, 174, .25);
+  outline-offset: 2px;
+}
+
+.admin-submission-content {
+  min-width: 0;
+}
+
+@media (max-width: 680px) {
+  .admin-submission-tabs {
+    width: 100%;
+  }
+
+  .admin-submission-tab {
+    flex: 1;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}
+
