@@ -1,2 +1,21 @@
-import { Bell } from 'lucide-react'
-export default function AdminTopbar({ active }) { return <div className="admin-topbar"><div><span className="admin-breadcrumb">Dashboard / </span><b>{active}</b></div><div className="admin-top-actions"><span className="preview-pill">DEMO PREVIEW</span><button className="icon-button" aria-label="Notifications"><Bell size={17} /></button><span className="admin-user-avatar small-avatar">A</span></div></div> }
+
+export default function AdminTopbar({ active }) {
+  return (
+    <div className="admin-topbar">
+      <div>
+        <span className="admin-breadcrumb">Dashboard / </span>
+        <b>{active}</b>
+      </div>
+
+      <div className="admin-top-actions">
+        <span className="preview-pill">DEMO PREVIEW</span>
+        <span
+          className="admin-user-avatar small-avatar"
+          aria-label="Preview administrator"
+        >
+          A
+        </span>
+      </div>
+    </div>
+  )
+}

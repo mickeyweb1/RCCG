@@ -140,6 +140,14 @@ export default function Header() {
               <span className="live-indicator" />
               Live
             </NavLink>
+            
+            <NavLink
+  to="/admin-login"
+  onClick={closeMenu}
+  className={navClass('nav-admin')}
+>
+  Admin
+</NavLink>
           </nav>
         </div>
       </header>

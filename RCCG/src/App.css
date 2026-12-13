@@ -1529,4 +1529,20 @@ main { min-height: 55vh; }
   }
 }
 
+.nav-admin {
+  margin-left: 6px;
+  color: #fff;
+  background: var(--blue);
+  border: 1px solid var(--blue);
+}
+
+.nav-admin:hover {
+  color: #fff;
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.nav-admin.active::after {
+  display: none;
+}
 

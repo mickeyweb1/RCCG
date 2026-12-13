@@ -6,4 +6,15 @@ export const roleExamples = [
   ['Finance Viewer', 'View giving records and approved reports', 'Finance'],
 ]
 
-export const dashboardSections = ['Overview', 'Content', 'Sermons', 'Events', 'Gallery', 'Staff & roles', 'Prayer requests', 'Testimonials', 'Giving records', 'Settings']
+
+export const dashboardSections = [
+  'Overview',
+  'Content',
+  'Sermons',
+  'Events',
+  'Gallery',
+  'Staff & roles',
+  'Prayer & testimonies',
+  'Giving records',
+  'Settings',
+]

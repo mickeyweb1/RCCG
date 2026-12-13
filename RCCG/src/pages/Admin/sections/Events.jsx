@@ -1,2 +1,28 @@
-import { CalendarDays } from 'lucide-react'
-export default function Events() { return <div className="admin-panel admin-section-preview"><div className="empty-icon"><CalendarDays size={27} /></div><h3>Programme calendar preview</h3><p>Upcoming and past programmes can be reviewed and organised in separate archives.</p><div className="role-table"><div className="role-row"><b>Holy Ghost Congress 2026</b><span>7–12 December</span><span className="role-badge">Upcoming</span></div></div></div> }
+
+import { CalendarDays, ShieldCheck } from 'lucide-react'
+
+export default function Events() {
+  return (
+    <div className="admin-panel admin-section-preview">
+      <div className="empty-icon">
+        <CalendarDays size={27} />
+      </div>
+
+      <h3>Programme calendar</h3>
+
+      <p>
+        Confirmed parish programmes and events will appear here
+        when the church adds their details.
+      </p>
+
+      <div className="privacy-note">
+        <ShieldCheck size={18} />
+        <span>
+          No event records are connected in this preview.
+          Dates and programme details should be verified by the church
+          before publication.
+        </span>
+      </div>
+    </div>
+  )
+}
